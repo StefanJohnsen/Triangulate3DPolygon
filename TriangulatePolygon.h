@@ -353,7 +353,13 @@ namespace triangulate
 			if( i == itemIndex ) continue;
 			if( i == nextIndex ) continue;
 
-			if( pointInsideOrEdgeTriangle(prev, item, next, polygon[i], edge) )
+			const auto& point = polygon[i];
+
+			// A point that coincides with a corner of the triangle does not block the ear.
+			// A polygon unified with its holes has such points at both ends of every bridge.
+			if( equal(point, prev) || equal(point, item) || equal(point, next) ) continue;
+
+			if( pointInsideOrEdgeTriangle(prev, item, next, point, edge) )
 				return false;
 		}
 
