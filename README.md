@@ -182,13 +182,46 @@ Polygon triangulated into 86 triangles.
   
 ## Polygon with holes
 
-To triangulate a polygon with holes, combine Triangulate3DPolygon (this repo) with [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon) (C++20). Unify3DPolygon joins the contours with bridges to form a single polygon for Triangulate3DPolygon.
-
-Wind the holes in the opposite direction to the outer contour. With `TestPoint` from Example B, you can pass the result of `unify::unify` directly to `triangulate::triangulate`.
+To triangulate a polygon with holes, combine Triangulate3DPolygon (this repo) with [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon). `unify::unify` uses bridges to join the outline and holes into one polygon. Pass that polygon directly to `triangulate::triangulate`.
 
 <img width="640" alt="A white falcon with three circular holes on the left and the same falcon triangulated in colour on the right" src="falcon-holes.png" />
 
-*For this example, we added three circular holes with 24 vertices each to the outline from [falcon.obj](falcon.obj). The 163 triangles leave all three holes open.*
+*The outline from [falcon.obj](falcon.obj) and three circular holes from [hole.obj](hole.obj) produce 163 triangles. Each hole has 24 vertices.*
+
+This example uses [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load both files. Compile with C++20 and run it in the directory containing `falcon.obj` and `hole.obj`.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+#include "WavefrontOBJ.h"
+#include "UnifyPolygon.h"
+#include "TriangulatePolygon.h"
+
+using Polygon = std::vector<triangulate::Point>;
+
+int main()
+{
+    std::vector<Polygon> exterior;
+    std::vector<Polygon> holes;
+
+    if (obj::loadPolygons("falcon.obj", exterior) != 1)
+        return 1;
+
+    if (obj::loadPolygons("hole.obj", holes) == 0)
+        return 1;
+
+    const auto polygon = unify::unify(exterior.front(), holes);
+    const auto triangles = triangulate::triangulate(polygon);
+
+    std::cout << "Polygon triangulated into " << triangles.size() << " triangles.\n";
+    return 0;
+}
+```
+
+```text
+Polygon triangulated into 163 triangles.
+```
 
 ## References
 The following sources have been utilized in the development of this solution.
