@@ -180,6 +180,16 @@ Polygon triangulated into 86 triangles.
 ## Resulting Triangulation
 <img width="426" height="426" alt="image" src="https://github.com/user-attachments/assets/85690a19-f115-42e7-8320-f274956f7c8a" />
   
+## Polygon with holes
+
+To triangulate a polygon with holes, combine Triangulate3DPolygon (this repo) with [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon) (C++20). Unify3DPolygon joins the contours with bridges to form a single polygon for Triangulate3DPolygon.
+
+Wind the holes in the opposite direction to the outer contour. With `TestPoint` from Example B, you can pass the result of `unify::unify` directly to `triangulate::triangulate`.
+
+<img width="640" alt="A white falcon with three circular holes on the left and the same falcon triangulated in colour on the right" src="falcon-holes.png" />
+
+*For this example, we added three circular holes with 24 vertices each to the outline from [falcon.obj](falcon.obj). The 163 triangles leave all three holes open.*
+
 ## References
 The following sources have been utilized in the development of this solution.
 
