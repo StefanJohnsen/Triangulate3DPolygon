@@ -4,7 +4,7 @@
 
   C++ Template Class for triangulate a 3D polygon
 
-  Copyright (c) 2024 FalconCoding
+  Copyright (c) 2026 FalconCoding
 
   Author: Stefan Falk Johnsen
   Email: stefan.johnsen@outlook.com
@@ -16,57 +16,83 @@
 #define TRIANGULATE_POLYGON
 
 #include <vector>
-#include <cmath>
+#include <unordered_map>
 #include <algorithm>
+#include <numeric>
+#include <ranges>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <limits>
+#include <iterator>
+#include <utility>
+
+#ifndef TRIANGULATE_EPSILON
+#define TRIANGULATE_EPSILON 1e-6f
+#endif
 
 namespace triangulate
 {
+    static constexpr float epsilon = TRIANGULATE_EPSILON;
+	static constexpr float epsilon2 = epsilon * epsilon;
+
+	static constexpr size_t invalidIndex = (std::numeric_limits<size_t>::max)();
+
+	using iteratorPosition = std::vector<uint32_t>::iterator::difference_type;
+
 	struct Point
 	{
 		Point() : x(0.0f), y(0.0f), z(0.0f) {}
-
 		Point(const float& x, const float& y, const float& z) : x(x), y(y), z(z) {}
-
 		float x;
 		float y;
 		float z;
 	};
 
-	template <typename T = Point>
-	struct Triangle
+	inline bool equal(const double& a, const double& b, const float& eps)
 	{
-		Triangle(const T& p0, const T& p1, const T& p2) : p0(p0), p1(p1), p2(p2) {}
+		return std::fabs(a - b) <= eps;
+	}
 
-		Triangle(const Triangle& t) : p0(t.p0), p1(t.p1), p2(t.p2) {}
-
-		T p0, p1, p2;
-	};
-
-	static constexpr float epsilon = 1e-6f;
+	inline bool equal(const float& a, const float& b, const float& eps)
+	{
+		return std::fabs(a - b) <= eps;
+	}
 
 	inline bool equal(const double& a, const double& b)
 	{
-		return std::fabs(a - b) <= epsilon;
+		return triangulate::equal(a, b, epsilon);
 	}
 
 	inline bool equal(const float& a, const float& b)
 	{
-		return std::fabsf(a - b) <= epsilon;
+		return triangulate::equal(a, b, epsilon);
 	}
 
 	inline bool zero(const double& f)
 	{
-		return equal(f, 0);
+		return triangulate::equal(f, 0);
 	}
 
 	inline bool zero(const float& f)
 	{
-		return equal(f, 0);
+		return triangulate::equal(f, 0.f);
 	}
 
-	inline float magnitude(const double& x, const double& y, const double& z)
+	inline bool unit(const double& f)
 	{
-		return static_cast<float>(std::sqrt(x * x + y * y + z * z));
+		return triangulate::equal(f, 1);
+	}
+
+	inline bool unit(const float& f)
+	{
+		return triangulate::equal(f, 1.f);
+	}
+
+	inline double magnitude(const double& x, const double& y, const double& z)
+	{
+		return std::sqrt(x * x + y * y + z * z);
 	}
 
 	inline float magnitude(const float& x, const float& y, const float& z)
@@ -74,45 +100,127 @@ namespace triangulate
 		return std::sqrt(x * x + y * y + z * z);
 	}
 
+	inline double magnitude2(const double& x, const double& y, const double& z)
+	{
+		return x * x + y * y + z * z;
+	}
+
+	inline float magnitude2(const float& x, const float& y, const float& z)
+	{
+		return x * x + y * y + z * z;
+	}
+
+	template <typename T = Point>
+	bool equal(const T& p, const T& q, const float& eps)
+	{
+		if (!triangulate::equal(p.x, q.x, eps)) return false;
+		if (!triangulate::equal(p.y, q.y, eps)) return false;
+		if (!triangulate::equal(p.z, q.z, eps)) return false;
+
+		return true;
+	}
+
 	template <typename T = Point>
 	bool equal(const T& p, const T& q)
 	{
-		if( !equal(p.x, q.x) ) return false;
-		if( !equal(p.y, q.y) ) return false;
-		if( !equal(p.z, q.z) ) return false;
+		if (!triangulate::equal(p.x, q.x)) return false;
+		if (!triangulate::equal(p.y, q.y)) return false;
+		if (!triangulate::equal(p.z, q.z)) return false;
+
+		return true;
+	}
+
+	template <typename T = Point>
+	bool zero(const T& p)
+	{
+		if (!triangulate::zero(p.x)) return false;
+		if (!triangulate::zero(p.y)) return false;
+		if (!triangulate::zero(p.z)) return false;
+
+		return true;
+	}
+
+	template <typename T = Point>
+	bool zero(const T& p, const float& tolerance)
+	{
+		if (!triangulate::equal(p.x, {}, tolerance)) return false;
+		if (!triangulate::equal(p.y, {}, tolerance)) return false;
+		if (!triangulate::equal(p.z, {}, tolerance)) return false;
 
 		return true;
 	}
 
 	template <typename T>
+	T add(const T& p, const T& q)
+	{
+		return { p.x + q.x, p.y + q.y, p.z + q.z };
+	}
+
+	template <typename T>
 	T subtract(const T& p, const T& q)
 	{
-		return {p.x - q.x , p.y - q.y , p.z - q.z};
+		return { p.x - q.x, p.y - q.y, p.z - q.z };
+	}
+
+	template <typename T>
+	T multiply(const T& v, float factor)
+	{
+		return { v.x * factor, v.y * factor, v.z * factor };
+	}
+
+	template <typename T>
+	T divide(const T& v, float factor)
+	{
+        if (factor == 0.f)
+			throw std::runtime_error("Division by zero is not allowed.");
+
+		return { v.x / factor, v.y / factor, v.z / factor };
 	}
 
 	template <typename T = Point>
 	float magnitude(const T& u)
 	{
-		return magnitude(u.x, u.y, u.z);
+		return triangulate::magnitude(u.x, u.y, u.z);
+	}
+
+	template <typename T = Point>
+	float magnitude2(const T& u)
+	{
+		return triangulate::magnitude2(u.x, u.y, u.z);
 	}
 
 	template <typename T = Point>
 	float distance(const T& p, const T& q)
 	{
-		T u = subtract(p, q);
-
-		return std::sqrt(magnitude(u));
+		return triangulate::magnitude(triangulate::subtract(p, q));
 	}
 
 	template <typename T = Point>
-	T normalize(const T& p)
+	float distance2(const T& p, const T& q)
 	{
-		const auto m = magnitude(p);
-
-		if( m == 0. ) return {};
-
-		return {p.x / m , p.y / m , p.z / m};
+		return triangulate::magnitude2(triangulate::subtract(p, q));
 	}
+
+    template <typename T = Point>
+    T normalize(const T& p)
+    {
+        const double x = p.x;
+        const double y = p.y;
+        const double z = p.z;
+
+        const auto length = triangulate::magnitude(x, y, z);
+
+        if (length == 0.0)
+            return p;
+
+        const auto invLength = 1.0 / length;
+
+        return {
+            static_cast<decltype(p.x)>(x * invLength),
+            static_cast<decltype(p.y)>(y * invLength),
+            static_cast<decltype(p.z)>(z * invLength)
+        };
+    }
 
 	template <typename T = Point>
 	double dot(const T& u, const T& v)
@@ -127,70 +235,219 @@ namespace triangulate
 	template <typename T = Point>
 	T cross(const T& u, const T& v)
 	{
-		return {u.y * v.z - u.z * v.y , u.z * v.x - u.x * v.z , u.x * v.y - u.y * v.x};
+		const double ux = u.x;
+		const double uy = u.y;
+		const double uz = u.z;
+
+		const double vx = v.x;
+		const double vy = v.y;
+		const double vz = v.z;
+
+        const auto x = static_cast<decltype(u.x)>(uy * vz - uz * vy);
+        const auto y = static_cast<decltype(u.y)>(uz * vx - ux * vz);
+        const auto z = static_cast<decltype(u.z)>(ux * vy - uy * vx);
+
+		return {x, y, z};
 	}
 
-	enum class TurnDirection
+	enum class TurnDirection : int8_t
 	{
-		Right  = 1,
-		Left   = -1,
+		Right = 1,
+		Left = -1,
 		NoTurn = 0
 	};
 
-	template <typename T = Point>
-	TurnDirection turn(const T& p, const T& u, const T& n, const T& q)
-	{
-		const T v = subtract(q, p);
+    template <typename T = Point>
+    TurnDirection turn(const T& p, const T& u, const T& n, const T& q)
+    {
+        const auto v = triangulate::subtract(q, p);
+        const auto dot = triangulate::dot(triangulate::cross(v, u), n);
 
-		const auto dot = triangulate::dot(cross(v, u), n);
+        if (dot * dot <= epsilon2 * triangulate::dot(u, u))
+            return TurnDirection::NoTurn;
 
-		return dot > 0. ? TurnDirection::Right : (dot < 0 ? TurnDirection::Left : TurnDirection::NoTurn);
-	}
-
-	template <typename T = Point>
-	float triangleAreaSquared(const T& a, const T& b, const T& c)
-	{
-		const T u = subtract(b, a);
-		const T v = subtract(c, a);
-
-		const auto cross = triangulate::cross(u, v);
-
-		return static_cast<float>(dot(cross, cross)) / 4.0f;
-	}
-
-	//-------------------------------------------------------------------------------------------------------
+        return dot > 0.0 ? TurnDirection::Right : TurnDirection::Left;
+    }
 
 	template <typename T = Point>
 	size_t sizePolygon(const std::vector<T>& polygon)
 	{
 		const auto n = polygon.size();
 
-		if( n < 2 ) return 0;
+		if (n < 2) return 0;
 
-		return equal(polygon.front(), polygon.back()) ? n - 1 : n;
+		return triangulate::equal(polygon.front(), polygon.back()) ? n - 1 : n;
+	}
+
+	inline size_t nextIndex(const size_t n, const size_t index)
+	{
+		const auto i = index < n ? index : index % n;
+
+		return i + 1 == n ? 0 : i + 1;
 	}
 
 	template <typename T = Point>
-	T normalPolygon(const std::vector<T>& polygon) //Newel's method
+	void makeOpenPolygon(std::vector<T>& polygon)
 	{
-		T normal = T();
+		if (!polygon.empty() && triangulate::equal(polygon.front(), polygon.back()))
+			polygon.pop_back();
+	}
 
-		const auto n = sizePolygon(polygon);
+	inline void makeOpenPolygon(std::vector<uint32_t>& polygon)
+	{
+		if (!polygon.empty() && polygon.front() == polygon.back())
+			polygon.pop_back();
+	}
 
-		if( n < 3 ) return {};
+    // Use the first triangle with enough area to define a normal.
+    template <typename T = Point>
+    T fastApproxNormalPolygon(const std::vector<T>& polygon, const T& area = {})
+    {
+        const auto n = polygon.size();
 
-		for( size_t i = 0; i < n; i++ )
+        if (n < 3)
+            return {0.0f, 0.0f, 1.0f};
+
+        const T& p0 = polygon[0];
+
+        for (size_t i = 1; i < n; ++i)
+        {
+            const T& p1 = polygon[i];
+            const auto u = triangulate::subtract(p1, p0);
+
+            if (triangulate::magnitude2(u) <= epsilon2)
+                continue;
+
+            for (size_t j = i + 1; j < n; ++j)
+            {
+                const auto v = triangulate::subtract(polygon[j], p1);
+
+                if (triangulate::magnitude2(v) <= epsilon2)
+                    continue;
+
+                const auto normal = triangulate::cross(v, u);
+
+                if (triangulate::dot(normal, normal) > epsilon2 * epsilon2)
+                {
+                    // A triangle in a concave polygon can have the opposite winding.
+                    const auto direction = triangulate::normalize(normal);
+                    return triangulate::dot(direction, area) < 0.0 ? triangulate::multiply(direction, -1.f) : direction;
+                }
+            }
+        }
+
+        return {0.0f, 0.0f, 1.0f};
+    }
+
+	// The cross product is taken from the corner opposite the shortest side,
+	// which keeps the precision on a skinny triangle
+	template <typename T = Point>
+	T triangleAreaVector(const T& p0, const T& p1, const T& p2)
+	{
+		const auto u0 = triangulate::subtract(p0, p2);
+		const auto u1 = triangulate::subtract(p1, p0);
+		const auto u2 = triangulate::subtract(p2, p1);
+
+		const auto s01 = triangulate::magnitude2(u1);
+		const auto s12 = triangulate::magnitude2(u2);
+		const auto s20 = triangulate::magnitude2(u0);
+
+		if (s01 <= s12 && s01 <= s20)
+			return triangulate::cross(u2, u0);
+		if (s12 <= s01 && s12 <= s20)
+			return triangulate::cross(u0, u1);
+
+		return triangulate::cross(u1, u2);
+	}
+
+	// Newell's method, summed in double so that coordinates far from the origin keep their precision
+	template <typename T = Point>
+	T polygonAreaVector(const std::vector<T>& polygon)
+	{
+		const auto n = triangulate::sizePolygon(polygon);
+
+		if (n < 3)
+			return {};
+
+		double ax(0.0), ay(0.0), az(0.0);
+
+		for (size_t i = 0; i < n; i++)
 		{
 			const auto& item = polygon[i];
-			const auto& next = polygon[(i + 1) % n];
+			const auto& next = polygon[triangulate::nextIndex(n, i)];
 
-			normal.x += (next.y - item.y) * (next.z + item.z);
-			normal.y += (next.z - item.z) * (next.x + item.x);
-			normal.z += (next.x - item.x) * (next.y + item.y);
+			ax += (static_cast<double>(next.y) - item.y) * (static_cast<double>(next.z) + item.z);
+			ay += (static_cast<double>(next.z) - item.z) * (static_cast<double>(next.x) + item.x);
+			az += (static_cast<double>(next.x) - item.x) * (static_cast<double>(next.y) + item.y);
 		}
 
-		return normalize(normal);
+		const T area = {static_cast<float>(ax), static_cast<float>(ay), static_cast<float>(az)};
+
+		if (n == 3)
+		{
+			const auto temp = triangulate::triangleAreaVector(polygon[0], polygon[1], polygon[2]);
+
+			return triangulate::dot(temp, area) < 0.0 ? triangulate::multiply(temp, -1.f) : temp;
+		}
+
+		return area;
 	}
+
+	template <typename T = Point>
+	T normalPolygon(const std::vector<T>& polygon)
+	{
+		const auto area = triangulate::polygonAreaVector(polygon);
+
+        if (triangulate::dot(area, area) <= epsilon2 * epsilon2)
+            return triangulate::fastApproxNormalPolygon(polygon, area);
+
+		return triangulate::normalize(area);
+	}
+
+    	// A vector at right angles to the normal
+	template <typename T = Point>
+	T orthogonal(const T& normal)
+	{
+		const T x = {1.f, 0.f, 0.f};
+		const T y = {0.f, 1.f, 0.f};
+
+        if (normal.x == 0.f && normal.y == 0.f)
+			return x;
+
+		return std::abs(normal.x) < std::abs(normal.y) ? unify::cross(normal, x) : unify::cross(normal, y);
+	}
+    
+    // Our Newell sum points along the supplied normal for clockwise winding.
+    template <typename T = Point>
+    bool clockwiseOriented(const std::vector<T>& polygon, const T& normal)
+    {
+        return triangulate::dot(triangulate::polygonAreaVector(polygon), normal) > 0.0;
+    }
+
+    template <typename T = Point>
+    void makeClockwiseOrientation(std::vector<T>& polygon, const T& normal)
+    {
+        if (triangulate::dot(triangulate::polygonAreaVector(polygon), normal) < 0.0)
+            std::reverse(polygon.begin(), polygon.end());
+    }
+
+	//-------------------------------------------------------------------------------------------------------
+
+	template <typename T = Point>
+	struct Triangle
+	{
+		Triangle(const T& p0, const T& p1, const T& p2) : p0(p0), p1(p1), p2(p2) {}
+		Triangle(const Triangle& t) : p0(t.p0), p1(t.p1), p2(t.p2) {}
+
+		T p0, p1, p2;
+	};
+
+    template <typename T = Point>
+    float triangleAreaSquared(const T& a, const T& b, const T& c)
+    {
+        const auto area = triangulate::triangleAreaVector(a, b, c);
+        return static_cast<float>(triangulate::dot(area, area) / 4.0);
+    }
 
 	template <typename T = Point>
 	bool convex(const std::vector<T>& polygon, const T& normal)
@@ -226,43 +483,6 @@ namespace triangulate
 		}
 
 		return true;
-	}
-
-	template <typename T = Point>
-	bool clockwiseOriented(const std::vector<T>& polygon, const T& normal)
-	{
-		const auto n = sizePolygon(polygon);
-
-		if( n < 3 ) return false;
-
-		double orientationSum(0.0);
-
-		for( size_t index = 0; index < n; index++ )
-		{
-			const auto& prev = polygon[(index - 1 + n) % n];
-			const auto& item = polygon[index % n];
-			const auto& next = polygon[(index + 1) % n];
-
-			const T edge        = subtract(item, prev);
-			const T toNextPoint = subtract(next, item);
-
-			const auto cross = triangulate::cross(edge, toNextPoint);
-
-			orientationSum += dot(cross, normal);
-		}
-
-		return orientationSum < 0.0;
-	}
-
-	template <typename T = Point>
-	void makeClockwiseOrientation(std::vector<T>& polygon, const T& normal)
-	{
-		const auto n = sizePolygon(polygon);
-
-		if( n < 3 ) return;
-
-		if( !clockwiseOriented(polygon, normal) )
-			polygon = {polygon.rbegin() , polygon.rend()};
 	}
 
 	template <typename T = Point>
@@ -319,7 +539,7 @@ namespace triangulate
 	        polygon.erase(new_end, polygon.end());
 	}
 
-        //-------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------
 
 	template <typename T = Point>
 	bool isEar(const size_t index, const std::vector<T>& polygon, const T& normal)
@@ -491,6 +711,7 @@ namespace triangulate
 		std::vector<P> copy(polygon);
 
 		triangulate::removeConsecutiveEqualItems(copy);
+        triangulate::makeOpenPolygon(copy);
 
 		if( copy.size() < 3 ) return {};
 
