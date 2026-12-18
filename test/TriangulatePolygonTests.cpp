@@ -508,12 +508,12 @@ int main(int argc, char* argv[])
         checkMesh(gear, 254, teeth * 90 * 120 * std::sin(step), Plane::ZX);
     });
 
-    auto root = fs::path(__FILE__).parent_path().parent_path();
-    if (!fs::exists(root / "falcon.obj"))
-        root = fs::exists("falcon.obj") ? fs::path(".") : fs::path("..");
+    auto testDir = fs::path(__FILE__).parent_path();
+    if (!fs::exists(testDir / "falcon.obj"))
+        testDir = fs::exists("falcon.obj") ? fs::path(".") : fs::path("test");
     test("falcon.obj with its closing vertex", [&]
     {
-        const auto faces = readFaces(root / "falcon.obj");
+        const auto faces = readFaces(testDir / "falcon.obj");
         require(faces.size() == 1 && faces.front().size() == 88, "Unexpected falcon contour");
         checkMesh(faces.front(), 85, 1873.0929533085);
     });
@@ -568,13 +568,13 @@ int main(int argc, char* argv[])
     });
     test("falcon.obj with three holes from hole.obj", [&]
     {
-        const auto faces = readFaces(root / "falcon.obj");
-        const auto holes = readFaces(root / "hole.obj");
+        const auto faces = readFaces(testDir / "falcon.obj");
+        const auto holes = readFaces(testDir / "hole.obj");
         checkMesh(unify::unify(faces.front(), holes), 163, 1620.7444020515);
     });
     test("Plate with 50 holes from Unify3DPolygon", [&]
     {
-        const auto faces = readFaces(root / "../Unify3DPolygon/test/plate.obj");
+        const auto faces = readFaces(testDir / "../../Unify3DPolygon/test/plate.obj");
         const vector<Polygon> holes(faces.begin() + 1, faces.end());
         checkMesh(unify::unify(faces.front(), holes), 525, -650464.71341045);
     });

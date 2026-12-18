@@ -74,6 +74,7 @@ StyleCopReport.xml
 *_h.h
 *.ilk
 *.meta
+*.obj
 *.iobj
 *.pch
 *.pdb
@@ -395,3 +396,7 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Wavefront models used by the tests and README examples
+!/test/falcon.obj
+!/test/hole.obj

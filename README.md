@@ -1,10 +1,10 @@
-![Banner](banner.jpg)
+![Banner](pictures/banner.jpg)
 # Triangulate 3D polygon
 
 Triangulate3DPolygon is a header-only file offering a template-based solution for triangulating three-dimensional, non-complex polygons. This solution is self-contained, requiring no external libraries except for the inclusion of `<vector>` and `<cmath>`.
 
 ### Compatibility and Dependencies
-- C++ 11 Standard and above
+- C++ 20 Standard and above
 - Standard Template Library (STL)
 
 ### Supported polygons
@@ -39,6 +39,8 @@ A simple example that triangulates a 4-point polygon (a square):
 
 ```cpp
 #include <iostream>
+#include <vector>
+
 #include "TriangulatePolygon.h"
 
 int main()
@@ -50,7 +52,7 @@ int main()
     polygon.emplace_back(2.0f, 2.0f, 0.0f);
     polygon.emplace_back(0.0f, 2.0f, 0.0f);
     
-    const auto triangles = triangulate(polygon);
+    const auto triangles = triangulate::triangulate(polygon);
 
     std::cout << "Triangles " << triangles.size() << std::endl;
 }
@@ -62,52 +64,43 @@ Triangles 2
 
 ## Practical example (larger concave polygon)
 
-To demonstrate triangulation on a more challenging polygon, this repo includes a Wavefront OBJ file:
-- falcon.obj — contains a single face/polygon representing a falcon silhouette
+The [falcon.obj](test/falcon.obj) file contains a single polygon outlining a falcon.
+Run the examples from the repository root so they can read the models in `test/`.
+
 <img width="360" height="376" alt="image" src="https://github.com/user-attachments/assets/f3369d9d-010f-4122-a1b1-77eadb54c302" />
 
 
-Download/copy falcon.obj to a location on your machine (e.g. C:\temp\falcon.obj) and run the examples below.
-
-Loading the polygon from OBJ
-The examples below use the WavefrontOBJ loader to read the polygon from falcon.obj.
-
-- Dependency (separate repo): WavefrontOBJ
-https://github.com/StefanJohnsen/WavefrontOBJ
-
-Note: obj::loadPolygons(...) loads one or more polygons/faces into polygons.
+The examples use [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load the polygon.
 
 ```cpp
 #include <iostream>
+#include <vector>
+
 #include "WavefrontOBJ.h"
 #include "TriangulatePolygon.h"
 
-static std::string file = R"(C:\temp\falcon.obj)";
-
-using namespace triangulate;
+using triangulate::Point;
 
 int main()
 {
-	std::vector<std::vector<Point>> polygons;
+    std::vector<std::vector<Point>> polygons;
 
-	if (obj::loadPolygons(file, polygons) == 0)
-		return 1;
+    if (obj::loadPolygons("test/falcon.obj", polygons) == 0)
+        return 1;
 
-	const auto polygon = polygons[0];
+    const auto& polygon = polygons.front();
+    std::cout << "Polygon with " << polygon.size() << " points." << std::endl;
 
-	std::cout << "Polygon with " << polygon.size() << " points." << std::endl;
+    const auto triangles = triangulate::triangulate(polygon);
+    std::cout << "Polygon triangulated into " << triangles.size() << " triangles." << std::endl;
 
-	const std::vector<Triangle<Point>> triangles = triangulate(polygon);
-
-	std::cout << "Polygon triangulated into " << triangles.size() << " triangles." << std::endl;
-
-	return 0;
+    return 0;
 }
 ```
 Output:
 ```bash
 Polygon with 88 points.
-Polygon triangulated into 86 triangles.
+Polygon triangulated into 85 triangles.
 ```
 
 ### Example B: Using your own point type (external struct/class)
@@ -135,12 +128,10 @@ Full example:
 
 ```C++
 #include <iostream>
+#include <vector>
+
 #include "WavefrontOBJ.h"
 #include "TriangulatePolygon.h"
-
-static std::string file = R"(C:\temp\falcon.obj)";
-
-using namespace triangulate;
 
 struct TestPoint
 {
@@ -153,27 +144,25 @@ struct TestPoint
 
 int main()
 {
-	std::vector<std::vector<TestPoint>> polygons;
+    std::vector<std::vector<TestPoint>> polygons;
 
-	if (obj::loadPolygons(file, polygons) == 0)
-		return 1;
+    if (obj::loadPolygons("test/falcon.obj", polygons) == 0)
+        return 1;
 
-	const auto polygon = polygons[0];
+    const auto& polygon = polygons.front();
+    std::cout << "Polygon with " << polygon.size() << " points." << std::endl;
 
-	std::cout << "Polygon with " << polygon.size() << " points." << std::endl;
+    const auto triangles = triangulate::triangulate(polygon);
+    std::cout << "Polygon triangulated into " << triangles.size() << " triangles." << std::endl;
 
-	const std::vector<Triangle<TestPoint>> triangles = triangulate(polygon);
-
-	std::cout << "Polygon triangulated into " << triangles.size() << " triangles." << std::endl;
-
-	return 0;
+    return 0;
 }
 
 ```
 Output:
 ```bash
 Polygon with 88 points.
-Polygon triangulated into 86 triangles.
+Polygon triangulated into 85 triangles.
 ```
 <br>
 
@@ -184,11 +173,11 @@ Polygon triangulated into 86 triangles.
 
 To triangulate a polygon with holes, combine Triangulate3DPolygon (this repo) with [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon). `unify::unify` uses bridges to join the outline and holes into one polygon. Pass that polygon directly to `triangulate::triangulate`.
 
-<img width="640" alt="A white falcon with three circular holes on the left and the same falcon triangulated in colour on the right" src="falcon-holes.png" />
+<img width="640" alt="A white falcon with three circular holes on the left and the same falcon triangulated in colour on the right" src="pictures/falcon-holes.png" />
 
-*The outline from [falcon.obj](falcon.obj) and three circular holes from [hole.obj](hole.obj) produce 163 triangles. Each hole has 24 vertices.*
+*The outline from [falcon.obj](test/falcon.obj) and three circular holes from [hole.obj](test/hole.obj) produce 163 triangles. Each hole has 24 vertices.*
 
-This example uses [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load both files. Compile with C++20 and run it in the directory containing `falcon.obj` and `hole.obj`.
+This example uses [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load both files. Compile with C++20 and run it from the repository root.
 
 ```cpp
 #include <iostream>
@@ -205,10 +194,10 @@ int main()
     std::vector<Polygon> exterior;
     std::vector<Polygon> holes;
 
-    if (obj::loadPolygons("falcon.obj", exterior) != 1)
+    if (obj::loadPolygons("test/falcon.obj", exterior) != 1)
         return 1;
 
-    if (obj::loadPolygons("hole.obj", holes) == 0)
+    if (obj::loadPolygons("test/hole.obj", holes) == 0)
         return 1;
 
     const auto polygon = unify::unify(exterior.front(), holes);
@@ -222,6 +211,10 @@ int main()
 ```text
 Polygon triangulated into 163 triangles.
 ```
+
+## Tests
+
+See the [test guide](test/README.md) for the sample models, build instructions and optional stress test.
 
 ## References
 The following sources have been utilized in the development of this solution.
