@@ -1,21 +1,20 @@
-// Build from test with cl /EHsc /std:c++20 /O2 TriangulatePolygonTests.cpp
+// Build from test with cl /EHsc /std:c++17 /O2 TriangulatePolygonTests.cpp
 // Add /I..\.. to test contours from the sibling Unify3DPolygon repository.
 // Run TriangulatePolygonTests --stress for 10,000 additional contours.
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <concepts>
 #include <cstddef>
 #include <exception>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <numbers>
 #include <random>
 #include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -34,6 +33,8 @@ using std::vector;
 using triangulate::Point;
 using triangulate::TurnDirection;
 using Polygon = vector<Point>;
+
+static constexpr double pi = 3.14159265358979323846;
 
 struct Position
 {
@@ -83,7 +84,7 @@ static void checkMesh(const vector<P>& points, size_t count, double area, Plane 
         const auto a = vertex(t.p0);
         const auto b = vertex(t.p1);
         const auto c = vertex(t.p2);
-        require(vertices.contains(a) && vertices.contains(b) && vertices.contains(c), "New vertex");
+        require(vertices.count(a) == 1 && vertices.count(b) == 1 && vertices.count(c) == 1, "New vertex");
         const double twiceArea = (b[x] - a[x]) * (c[y] - a[y]) - (c[x] - a[x]) * (b[y] - a[y]);
         require(twiceArea * area > 0, "Triangle winding or zero area");
         if (!edges.emplace(a, b).second || !edges.emplace(b, c).second || !edges.emplace(c, a).second)
@@ -104,7 +105,7 @@ static void checkMesh(const vector<P>& points, size_t count, double area, Plane 
             throw runtime_error("Missing contour edge at vertex " + to_string(i));
     }
     for (const auto& [a, b] : edges)
-        require(edges.contains({b, a}), "Unpaired diagonal");
+        require(edges.count({b, a}) == 1, "Unpaired diagonal");
 }
 
 template <typename P>
@@ -209,7 +210,7 @@ static vector<Polygon> readFaces(const fs::path& file)
 static void checkRadialContours()
 {
     std::mt19937 random(4132);
-    constexpr double circle = 2 * std::numbers::pi;
+    constexpr double circle = 2 * pi;
     for (const double scale : {100.0 * triangulate::epsilon, 0.001, 0.01, 1.0, 1e20})
     {
         for (size_t sample = 0; sample < 2000; ++sample)
@@ -278,10 +279,10 @@ int main(int argc, char* argv[])
     });
     test("Length and distance preserve coordinate precision", []
     {
-        static_assert(std::same_as<decltype(triangulate::magnitude(Point{})), float>);
-        static_assert(std::same_as<decltype(triangulate::magnitude2(Point{})), float>);
-        static_assert(std::same_as<decltype(triangulate::distance(Point{}, Point{})), float>);
-        static_assert(std::same_as<decltype(triangulate::distance2(Point{}, Point{})), float>);
+        static_assert(std::is_same_v<decltype(triangulate::magnitude(Point{})), float>);
+        static_assert(std::is_same_v<decltype(triangulate::magnitude2(Point{})), float>);
+        static_assert(std::is_same_v<decltype(triangulate::distance(Point{}, Point{})), float>);
+        static_assert(std::is_same_v<decltype(triangulate::distance2(Point{}, Point{})), float>);
 
         const Position p{4096, 1, 0}, origin{0, 0, 0};
         // The squared length is the first positive integer that float cannot represent exactly.
@@ -496,7 +497,7 @@ int main(int argc, char* argv[])
     test("128-tooth gear in the ZX plane", []
     {
         constexpr size_t teeth = 128;
-        constexpr double step = std::numbers::pi / teeth;
+        constexpr double step = pi / teeth;
         vector<Position> gear;
         gear.reserve(2 * teeth);
         for (size_t i = 0; i < 2 * teeth; ++i)

@@ -15,13 +15,13 @@ The [historical code comparison](TriangulatePolygon-diff.html) opens locally in 
 
 ## Run the tests
 
-Start in the [repository root](../README.md) with a C++20 compiler.
+Start in the [repository root](../README.md) with a C++17 compiler.
 
 **Windows · Visual Studio Developer PowerShell**
 
 ```powershell
 Set-Location test
-cl /std:c++20 /EHsc /O2 TriangulatePolygonTests.cpp
+cl /std:c++17 /EHsc /O2 TriangulatePolygonTests.cpp
 .\TriangulatePolygonTests.exe
 ```
 
@@ -29,7 +29,7 @@ cl /std:c++20 /EHsc /O2 TriangulatePolygonTests.cpp
 
 ```sh
 cd test
-c++ -std=c++20 -O2 TriangulatePolygonTests.cpp -o TriangulatePolygonTests
+c++ -std=c++17 -O2 TriangulatePolygonTests.cpp -o TriangulatePolygonTests
 ./TriangulatePolygonTests
 ```
 

@@ -22,7 +22,6 @@
 #include <cstdint>
 #include <stdexcept>
 #include <limits>
-#include <utility>
 
 #ifndef TRIANGULATE_EPSILON
 #define TRIANGULATE_EPSILON 1e-6f
@@ -568,7 +567,7 @@ namespace triangulate
     int getBiggestEar(const std::vector<T>& polygon, const T& normal)
     {
         const auto n = triangulate::sizePolygon(polygon);
-        if (n < 3 || !std::in_range<int>(n - 1))
+        if (n < 3 || n - 1 > static_cast<size_t>((std::numeric_limits<int>::max)()))
             return -1;
 
         int index = -1;
@@ -591,7 +590,7 @@ namespace triangulate
     int getOverlappingEar(const std::vector<T>& polygon, const T& normal)
     {
         const auto n = triangulate::sizePolygon(polygon);
-        if (n < 3 || !std::in_range<int>(n - 1))
+        if (n < 3 || n - 1 > static_cast<size_t>((std::numeric_limits<int>::max)()))
             return -1;
 
         for (size_t i = 0; i < n; ++i)

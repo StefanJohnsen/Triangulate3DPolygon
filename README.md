@@ -4,7 +4,7 @@
 Triangulate3DPolygon is a header-only file offering a template-based solution for triangulating three-dimensional, non-complex polygons. This solution is self-contained, requiring no external libraries except for the inclusion of `<vector>` and `<cmath>`.
 
 ### Compatibility and Dependencies
-- C++ 20 Standard and above
+- C++17 or later
 - Standard Template Library (STL)
 
 ### Supported polygons
@@ -177,7 +177,7 @@ To triangulate a polygon with holes, combine Triangulate3DPolygon (this repo) wi
 
 *The outline from [falcon.obj](test/falcon.obj) and three circular holes from [hole.obj](test/hole.obj) produce 163 triangles. Each hole has 24 vertices.*
 
-This example uses [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load both files. Compile with C++20 and run it from the repository root.
+This example uses [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load both files. Compile with C++17 or later and run it from the repository root.
 
 ```cpp
 #include <iostream>
