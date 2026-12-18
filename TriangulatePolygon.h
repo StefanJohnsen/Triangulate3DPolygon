@@ -15,10 +15,6 @@
 #ifndef TRIANGULATE_POLYGON
 #define TRIANGULATE_POLYGON
 
-#if __cplusplus < 202002L && (!defined(_MSVC_LANG) || _MSVC_LANG < 202002L)
-#error "TriangulatePolygon.h requires C++20 or later."
-#endif
-
 #include <vector>
 #include <algorithm>
 #include <cmath>
