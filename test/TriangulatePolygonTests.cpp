@@ -1,23 +1,45 @@
-// Build from test with cl /EHsc /std:c++17 /O2 TriangulatePolygonTests.cpp
+// Build from test with cl /EHsc /std:c++20 /O2 TriangulatePolygonTests.cpp
+// Add /I..\.. to test contours from the sibling Unify3DPolygon repository.
+// Run TriangulatePolygonTests --stress for 10,000 additional contours.
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <concepts>
 #include <cstddef>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <numbers>
+#include <random>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../TriangulatePolygon.h"
 
+#if __has_include(<Unify3DPolygon/UnifyPolygon.h>)
+#include <Unify3DPolygon/UnifyPolygon.h>
+#endif
+
+namespace fs = std::filesystem;
 using std::runtime_error;
+using std::size_t;
 using std::string;
+using std::to_string;
 using std::vector;
 using triangulate::Point;
 using triangulate::TurnDirection;
+using Polygon = vector<Point>;
 
 struct Position
 {
+    // A caller's point type may require all three coordinates.
+    Position(double x, double y, double z) : x(x), y(y), z(z) {}
+
     double x, y, z;
 };
 
@@ -27,28 +49,220 @@ static void require(bool condition, const char* message)
         throw runtime_error(message);
 }
 
-static void checkMesh(const vector<Position>& points, std::size_t count, double area)
+// Project onto XY, YZ or ZX. The expected signed area is in that plane.
+enum class Plane
 {
+    XY,
+    YZ,
+    ZX
+};
+
+template <typename P = Position>
+static void checkMesh(const vector<P>& points, size_t count, double area, Plane plane = Plane::XY)
+{
+    using Vertex = std::array<double, 3>;
+    using Edge = std::pair<Vertex, Vertex>;
+    const auto vertex = [](const P& p) -> Vertex
+    {
+        return {p.x, p.y, p.z};
+    };
+    const auto x = static_cast<size_t>(plane);
+    const auto y = (x + 1) % 3;
     const auto triangles = triangulate::triangulate(points);
-    require(triangles.size() == count, "Triangle count");
+    if (triangles.size() != count)
+        throw runtime_error("Expected " + to_string(count) + " triangles, got " + to_string(triangles.size()));
+
+    std::set<Vertex> vertices;
+    for (const auto& p : points)
+        vertices.insert(vertex(p));
+
+    std::set<Edge> edges;
     double sum = 0;
     for (const auto& t : triangles)
     {
-        const double twiceArea = (t.p1.y - t.p0.y) * (t.p2.z - t.p0.z) - (t.p2.y - t.p0.y) * (t.p1.z - t.p0.z);
+        const auto a = vertex(t.p0);
+        const auto b = vertex(t.p1);
+        const auto c = vertex(t.p2);
+        require(vertices.contains(a) && vertices.contains(b) && vertices.contains(c), "New vertex");
+        const double twiceArea = (b[x] - a[x]) * (c[y] - a[y]) - (c[x] - a[x]) * (b[y] - a[y]);
         require(twiceArea * area > 0, "Triangle winding or zero area");
+        if (!edges.emplace(a, b).second || !edges.emplace(b, c).second || !edges.emplace(c, a).second)
+            throw runtime_error("Repeated directed triangle edge");
+
         sum += twiceArea / 2;
     }
-    require(std::abs(sum - area) <= std::abs(area) * 1e-8, "Covered area");
+    if (!std::isfinite(sum) || std::abs(sum - area) > std::abs(area) * 1e-8)
+        throw runtime_error("Expected area " + to_string(area) + ", got " + to_string(sum));
+
+    // Remove the boundary, including both directions of each bridge.
+    // Every remaining diagonal must join two triangles of opposite edge direction.
+    for (size_t i = 0; i < points.size(); ++i)
+    {
+        const auto a = vertex(points[i]);
+        const auto b = vertex(points[(i + 1) % points.size()]);
+        if (a != b && !edges.erase({a, b}))
+            throw runtime_error("Missing contour edge at vertex " + to_string(i));
+    }
+    for (const auto& [a, b] : edges)
+        require(edges.contains({b, a}), "Unpaired diagonal");
 }
 
-int main()
+template <typename P>
+static void checkStarts(vector<P> polygon, double area)
 {
-    int failed = 0;
+    for (int winding = 0; winding < 2; ++winding)
+    {
+        for (size_t i = 0; i < polygon.size(); ++i)
+        {
+            try
+            {
+                checkMesh(polygon, polygon.size() - 2, area);
+            }
+            catch (const runtime_error& error)
+            {
+                throw runtime_error("Start " + to_string(i) + (area < 0 ? " CW, " : " CCW, ") + error.what());
+            }
+            std::rotate(polygon.begin(), polygon.begin() + 1, polygon.end());
+        }
+        std::reverse(polygon.begin(), polygon.end());
+        area = -area;
+    }
+}
+
+// Alternating cuts leave a passage around the tip of each wall.
+static Polygon maze(float gap)
+{
+    Polygon polygon{{0, 0, 0}};
+    polygon.reserve(132);
+    for (float x = 10; x < 330; x += 20)
+    {
+        polygon.insert(polygon.end(), {{x - 2, 0, 0}, {x - 2, 100 - gap, 0},
+                                       {x + 2, 100 - gap, 0}, {x + 2, 0, 0}});
+    }
+    polygon.insert(polygon.end(), {{330, 0, 0}, {330, 100, 0}});
+    for (float x = 320; x > 0; x -= 20)
+        polygon.insert(polygon.end(), {{x + 2, 100, 0}, {x + 2, gap, 0}, {x - 2, gap, 0}, {x - 2, 100, 0}});
+
+    polygon.emplace_back(0.f, 100.f, 0.f);
+    return polygon;
+}
+
+static Polygon diamondChain(size_t count)
+{
+    // Each hole connects to the next at mid-height. The return path retraces every bridge.
+    Polygon polygon{{0, 5, 0}};
+    polygon.reserve(6 * count + 5);
+    for (size_t i = 0; i < count; ++i)
+    {
+        const float x = 3 + 6 * static_cast<float>(i);
+        polygon.insert(polygon.end(), {{x - 2, 5, 0}, {x, 9, 0}, {x + 2, 5, 0}});
+    }
+    for (size_t i = count; i > 0; --i)
+    {
+        const float x = 6 * static_cast<float>(i) - 3;
+        polygon.insert(polygon.end(), {{x, 1, 0}, {x - 2, 5, 0}});
+        if (i > 1)
+            polygon.emplace_back(x - 4, 5.f, 0.f);
+    }
+    const float width = 6 * static_cast<float>(count);
+    polygon.insert(polygon.end(), {{0, 5, 0}, {2, 0, 0}, {width, 0, 0}, {width, 10, 0}, {2, 10, 0}});
+    return polygon;
+}
+
+// The example files use positive vertex indices and one face per contour.
+static vector<Polygon> readFaces(const fs::path& file)
+{
+    std::ifstream input(file);
+    if (!input)
+        throw runtime_error("Cannot open " + file.string());
+
+    Polygon vertices;
+    vector<Polygon> faces;
+    string line;
+    while (std::getline(input, line))
+    {
+        std::istringstream stream(line);
+        string tag;
+        stream >> tag;
+        if (tag == "v")
+        {
+            Point p;
+            if (!(stream >> p.x >> p.y >> p.z))
+                throw runtime_error("Invalid vertex in " + file.string());
+            vertices.push_back(p);
+        }
+        else if (tag == "f")
+        {
+            auto& face = faces.emplace_back();
+            size_t index;
+            while (stream >> index)
+                face.push_back(vertices.at(index - 1));
+            if (!stream.eof() || face.size() < 3)
+                throw runtime_error("Invalid face in " + file.string());
+        }
+    }
+    if (input.bad() || faces.empty())
+        throw runtime_error("Cannot read faces from " + file.string());
+    return faces;
+}
+
+static void checkRadialContours()
+{
+    std::mt19937 random(4132);
+    constexpr double circle = 2 * std::numbers::pi;
+    for (const double scale : {100.0 * triangulate::epsilon, 0.001, 0.01, 1.0, 1e20})
+    {
+        for (size_t sample = 0; sample < 2000; ++sample)
+        {
+            const size_t n = 5 + random() % 45;
+            const double step = circle / static_cast<double>(n);
+            vector<Position> polygon;
+            polygon.reserve(n);
+
+            // Adjacent radii form a triangle of known area with the origin.
+            double area = 0, previous = 0;
+            for (size_t i = 0; i < n; ++i)
+            {
+                const double radius = scale * (150 + random() % 851) / 1000;
+                const double angle = step * static_cast<double>(i);
+                polygon.push_back({radius * std::cos(angle), radius * std::sin(angle), 0});
+                area += previous * radius;
+                previous = radius;
+            }
+            area += previous * polygon.front().x;
+            area *= std::sin(step) / 2;
+            if (sample % 2 == 1)
+            {
+                std::reverse(polygon.begin(), polygon.end());
+                area = -area;
+            }
+            try
+            {
+                checkMesh(polygon, n - 2, area);
+            }
+            catch (const runtime_error& error)
+            {
+                const auto label = "Scale " + to_string(scale) + ", sample " + to_string(sample);
+                throw runtime_error(label + ", " + error.what());
+            }
+        }
+    }
+}
+
+int main(int argc, char* argv[])
+{
+    if (argc > 1 && (argc != 2 || string(argv[1]) != "--stress"))
+    {
+        std::cerr << "Usage: TriangulatePolygonTests [--stress]\n";
+        return 2;
+    }
+    int passed = 0, failed = 0;
     const auto test = [&](const string& name, auto run)
     {
         try
         {
             run();
+            ++passed;
             std::cout << "PASS  " << name << '\n';
         }
         catch (const std::exception& error)
@@ -61,6 +275,21 @@ int main()
     test("Euclidean distance", []
     {
         require(triangulate::distance(Point{}, Point{3, 4, 0}) == 5, "Distance");
+    });
+    test("Length and distance preserve coordinate precision", []
+    {
+        static_assert(std::same_as<decltype(triangulate::magnitude(Point{})), float>);
+        static_assert(std::same_as<decltype(triangulate::magnitude2(Point{})), float>);
+        static_assert(std::same_as<decltype(triangulate::distance(Point{}, Point{})), float>);
+        static_assert(std::same_as<decltype(triangulate::distance2(Point{}, Point{})), float>);
+
+        const Position p{4096, 1, 0}, origin{0, 0, 0};
+        // The squared length is the first positive integer that float cannot represent exactly.
+        constexpr double squared = 16777217;
+        require(triangulate::magnitude2(p) == squared, "Squared length");
+        require(triangulate::distance2(p, origin) == squared, "Squared distance");
+        require(triangulate::magnitude(p) == std::sqrt(squared), "Length");
+        require(triangulate::distance(p, origin) == std::sqrt(squared), "Distance");
     });
     test("Large vector normalization", []
     {
@@ -123,24 +352,24 @@ int main()
     });
     test("Short contours", []
     {
-        for (std::size_t n = 0; n < 3; ++n)
+        for (size_t n = 0; n < 3; ++n)
             require(triangulate::triangulate(vector<Point>(n)).empty(), "Expected empty result");
     });
     test("Convex fan", []
     {
-        checkMesh({{0, 0, 0}, {0, 4, 0}, {0, 4, 3}, {0, 0, 3}}, 2, 12);
+        checkMesh({{0, 0, 0}, {0, 4, 0}, {0, 4, 3}, {0, 0, 3}}, 2, 12, Plane::YZ);
     });
     test("Bridged square hole", []
     {
         checkMesh({{0, 0, 0}, {0, 1, 1}, {0, 1, 3}, {0, 3, 3}, {0, 3, 1},
-                   {0, 1, 1}, {0, 0, 0}, {0, 4, 0}, {0, 4, 4}, {0, 0, 4}}, 8, 12);
+                   {0, 1, 1}, {0, 0, 0}, {0, 4, 0}, {0, 4, 4}, {0, 0, 4}}, 8, 12, Plane::YZ);
     });
 
     for (const double scale : {1.0 / 1024, 1.0, 10000.0})
     {
         for (const bool reverse : {false, true})
         {
-            test("Concave contour, scale " + std::to_string(scale) + (reverse ? " CW" : " CCW"), [=]
+            test("Concave contour, scale " + to_string(scale) + (reverse ? " CW" : " CCW"), [=]
             {
                 vector<Position> polygon{{0, 0, 0}, {0, 4, 0}, {0, 4, 1}, {0, 1, 1}, {0, 1, 4}, {0, 0, 4}};
                 for (auto& point : polygon)
@@ -150,16 +379,211 @@ int main()
                 }
                 if (reverse)
                     std::reverse(polygon.begin(), polygon.end());
-                for (std::size_t i = 0; i < polygon.size(); ++i)
+                for (size_t i = 0; i < polygon.size(); ++i)
                 {
                     auto closed = polygon;
                     closed.push_back(closed.back());
                     closed.push_back(closed.front());
-                    checkMesh(closed, 4, (reverse ? -7 : 7) * scale * scale);
+                    checkMesh(closed, 4, (reverse ? -7 : 7) * scale * scale, Plane::YZ);
                     std::rotate(polygon.begin(), polygon.begin() + 1, polygon.end());
                 }
             });
         }
     }
+    test("Orthogonal direction near the Z axis", []
+    {
+        const Point normal{1e-7f, 2e-7f, 1};
+        const auto v = triangulate::orthogonal(normal);
+        require(triangulate::dot(v, v) > 0.99 && triangulate::dot(normal, v) == 0, "Orthogonal direction");
+    });
+    test("Tiny triangle with an interior point", []
+    {
+        const float s = 8 * triangulate::epsilon;
+        bool edge = false;
+        require(triangulate::pointInsideOrEdgeTriangle(Point{}, Point{4 * s, 0, 0}, Point{0, 4 * s, 0},
+                                                       Point{s, s, 0}, edge) && !edge, "Lost interior");
+    });
+    test("Long thin triangle with almost parallel sides", []
+    {
+        const Position a{0, 0, 0}, b{1e8, 0, 0}, c{1e8, 0.125, 0};
+        bool edge = false;
+        require(triangulate::pointInsideOrEdgeTriangle(a, b, c, Position{5e7, 0.03125, 0}, edge) && !edge,
+                "Lost interior");
+        require(!triangulate::pointInsideOrEdgeTriangle(a, b, c, Position{5e7, 0.125, 0}, edge) && !edge,
+                "Spurious interior");
+    });
+    test("Collinear contours and repeated endpoints", []
+    {
+        Polygon line{{1, 1, 1}, {2, 3, 4}, {3, 5, 7}};
+        require(triangulate::triangulate(line).empty(), "Degenerate triangle");
+        line.insert(line.end(), {{4, 7, 10}, {4, 7, 10}, {1, 1, 1}});
+        require(triangulate::triangulate(line).empty(), "Degenerate fan");
+    });
+    test("Closed triangle with a custom point type", []
+    {
+        const vector<Position> polygon{{1, 2, 3}, {5, 2, 3}, {1, 5, 3}, {1, 2, 3}};
+        checkMesh(polygon, 1, 6);
+    });
+    test("Rectangle with vertices along all four edges", []
+    {
+        checkStarts(Polygon{{0, 0, 0}, {1, 0, 0}, {3, 0, 0}, {6, 0, 0}, {6, 3, 0},
+                            {6, 4, 0}, {4, 4, 0}, {2, 4, 0}, {0, 4, 0}, {0, 1, 0}}, 24);
+    });
+    test("Shallow notch near a diagonal at the tolerance scale", []
+    {
+        const double s = triangulate::epsilon;
+        checkStarts(vector<Position>{{0, 0, 0}, {-2 * s, -5 * s, 0}, {-3 * s, -7 * s, 0},
+                                     {-20 * s, -14 * s, 0}, {-4 * s, -14 * s, 0}}, 62.5 * s * s);
+    });
+    test("Concave contour with area beyond the float range", []
+    {
+        checkStarts(vector<Position>{{4e20, 0, 0}, {4e20, 1e20, 0}, {1e20, 1e20, 0},
+                                     {1e20, 4e20, 0}, {0, 4e20, 0}, {0, 0, 0}}, 7e40);
+    });
+    test("Concave vertex on a candidate diagonal", []
+    {
+        checkStarts(Polygon{{0, 0, 0}, {4, 0, 0}, {4, 4, 0}, {2, 2, 0}, {0, 4, 0}}, 12);
+    });
+    test("Consecutive duplicates around the closing edge", []
+    {
+        const Polygon polygon{{0, 0, 0}, {0, 0, 0}, {4, 0, 0}, {4, 4, 0}, {2, 2, 0},
+                              {2, 2, 0}, {0, 4, 0}, {0, 0, 0}, {0, 0, 0}};
+        checkMesh(polygon, 3, 12);
+    });
+    test("U-shaped hole with a bridge to the exterior", []
+    {
+        checkStarts(Polygon{{0, 0, 0}, {2, 2, 0}, {2, 10, 0}, {4, 10, 0}, {4, 4, 0}, {8, 4, 0}, {8, 10, 0},
+                            {10, 10, 0}, {10, 2, 0}, {2, 2, 0}, {0, 0, 0}, {12, 0, 0}, {12, 12, 0}, {0, 12, 0}}, 104);
+    });
+    for (const double scale : {1.0, 0.01, 4.0 * triangulate::epsilon})
+    {
+        test("Two holes sharing a bridge endpoint, scale " + to_string(scale), [=]
+        {
+            vector<Position> polygon{{0, 0, 0}, {1, 2, 0}, {1, 3, 0}, {2, 3, 0}, {2, 2, 0}, {1, 2, 0},
+                                     {0, 0, 0}, {4, 2, 0}, {4, 3, 0}, {5, 3, 0}, {5, 2, 0}, {4, 2, 0},
+                                     {0, 0, 0}, {6, 0, 0}, {6, 6, 0}, {0, 6, 0}};
+            for (auto& p : polygon)
+            {
+                p.x *= scale;
+                p.y *= scale;
+            }
+            checkStarts(polygon, 34 * scale * scale);
+        });
+    }
+    test("Chain of 32 diamond holes with collinear bridges", []
+    {
+        auto polygon = diamondChain(32);
+        checkMesh(polygon, 195, 1398);
+        std::reverse(polygon.begin(), polygon.end());
+        checkMesh(polygon, 195, -1398);
+    });
+    test("Maze with 32 alternating walls and 1/1024 gaps", []
+    {
+        constexpr float gap = 1.f / 1024;
+        const auto polygon = maze(gap);
+        checkMesh(polygon, 130, 33000 - 32 * 4 * (100 - gap));
+    });
+    test("Inclined maze far from the origin", []
+    {
+        auto polygon = maze(4);
+        // The projection onto XY scales the area by three.
+        for (auto& p : polygon)
+            p = {1000000 + p.x - 2 * p.y, -1000000 + 2 * p.x - p.y, 500000 + 2 * p.x + 2 * p.y};
+        checkMesh(polygon, 130, 3 * 20712);
+        std::reverse(polygon.begin(), polygon.end());
+        checkMesh(polygon, 130, -3 * 20712);
+    });
+    test("128-tooth gear in the ZX plane", []
+    {
+        constexpr size_t teeth = 128;
+        constexpr double step = std::numbers::pi / teeth;
+        vector<Position> gear;
+        gear.reserve(2 * teeth);
+        for (size_t i = 0; i < 2 * teeth; ++i)
+        {
+            const double angle = step * static_cast<double>(i);
+            const double radius = i % 2 == 0 ? 120 : 90;
+            gear.push_back({radius * std::sin(angle), 5, radius * std::cos(angle)});
+        }
+        checkMesh(gear, 254, teeth * 90 * 120 * std::sin(step), Plane::ZX);
+    });
+
+    auto root = fs::path(__FILE__).parent_path().parent_path();
+    if (!fs::exists(root / "falcon.obj"))
+        root = fs::exists("falcon.obj") ? fs::path(".") : fs::path("..");
+    test("falcon.obj with its closing vertex", [&]
+    {
+        const auto faces = readFaces(root / "falcon.obj");
+        require(faces.size() == 1 && faces.front().size() == 88, "Unexpected falcon contour");
+        checkMesh(faces.front(), 85, 1873.0929533085);
+    });
+#if __has_include(<Unify3DPolygon/UnifyPolygon.h>)
+    test("Labyrinth seal with 48 alternating slots and a centre bore", []
+    {
+        const Polygon plate{{-100, -100, 0}, {100, -100, 0}, {100, 100, 0}, {-100, 100, 0}};
+        vector<Polygon> holes{{{-1, -1, 0}, {-1, 1, 0}, {1, 1, 0}, {1, -1, 0}}};
+        holes.reserve(49);
+        constexpr float gap = 1.f / 32;
+        constexpr float g = gap / 2;
+        double area = 40000 - 4;
+        for (size_t i = 0; i < 48; ++i)
+        {
+            const float r = 3 + 2 * static_cast<float>(i);
+            const float s = r - 1;
+            Polygon slot{{r, -g, 0}, {r, -r, 0}, {-r, -r, 0}, {-r, r, 0}, {r, r, 0}, {r, g, 0},
+                         {s, g, 0}, {s, s, 0}, {-s, s, 0}, {-s, -s, 0}, {s, -s, 0}, {s, -g, 0}};
+            if (i % 2 == 1)
+            {
+                for (auto& p : slot)
+                    p = {-p.x, -p.y, 0};
+            }
+            holes.push_back(std::move(slot));
+            area -= 4 * (r * r - s * s) - gap;
+        }
+        checkMesh(unify::unify(plate, holes), 680, area);
+    });
+    test("Closely spaced bores using Unify points directly", []
+    {
+        using Contour = vector<unify::Point>;
+        constexpr float pitch = 10.125f;
+        constexpr float width = 6 * pitch;
+        const Contour plate{{0, 0, 0}, {width, 0, 0}, {width, width, 0}, {0, width, 0}};
+        const Contour bore{{5, 0, 0}, {4, -3, 0}, {3, -4, 0}, {0, -5, 0}, {-3, -4, 0}, {-4, -3, 0},
+                           {-5, 0, 0}, {-4, 3, 0}, {-3, 4, 0}, {0, 5, 0}, {3, 4, 0}, {4, 3, 0}};
+        vector<Contour> holes;
+        holes.reserve(36);
+        for (float x = pitch / 2; x < width; x += pitch)
+        {
+            for (float y = pitch / 2; y < width; y += pitch)
+            {
+                auto& hole = holes.emplace_back(bore);
+                for (auto& p : hole)
+                {
+                    p.x += x;
+                    p.y += y;
+                }
+            }
+        }
+        checkMesh(unify::unify(plate, holes), 506, width * width - 36 * 74);
+    });
+    test("falcon.obj with three holes from hole.obj", [&]
+    {
+        const auto faces = readFaces(root / "falcon.obj");
+        const auto holes = readFaces(root / "hole.obj");
+        checkMesh(unify::unify(faces.front(), holes), 163, 1620.7444020515);
+    });
+    test("Plate with 50 holes from Unify3DPolygon", [&]
+    {
+        const auto faces = readFaces(root / "../Unify3DPolygon/test/plate.obj");
+        const vector<Polygon> holes(faces.begin() + 1, faces.end());
+        checkMesh(unify::unify(faces.front(), holes), 525, -650464.71341045);
+    });
+#else
+    std::cout << "SKIP  Unify3DPolygon integration tests (add the parent directory to the include path)\n";
+#endif
+    if (argc == 2)
+        test("10,000 radial contours at five scales", checkRadialContours);
+
+    std::cout << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
 }

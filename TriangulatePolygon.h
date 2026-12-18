@@ -15,17 +15,17 @@
 #ifndef TRIANGULATE_POLYGON
 #define TRIANGULATE_POLYGON
 
+#if __cplusplus < 202002L && (!defined(_MSVC_LANG) || _MSVC_LANG < 202002L)
+#error "TriangulatePolygon.h requires C++20 or later."
+#endif
+
 #include <vector>
-#include <unordered_map>
 #include <algorithm>
-#include <numeric>
-#include <ranges>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <limits>
-#include <iterator>
 #include <utility>
 
 #ifndef TRIANGULATE_EPSILON
@@ -177,29 +177,29 @@ namespace triangulate
 		return { v.x / factor, v.y / factor, v.z / factor };
 	}
 
-	template <typename T = Point>
-	float magnitude(const T& u)
-	{
-		return triangulate::magnitude(u.x, u.y, u.z);
-	}
+    template <typename T = Point>
+    auto magnitude(const T& u)
+    {
+        return triangulate::magnitude(u.x, u.y, u.z);
+    }
 
-	template <typename T = Point>
-	float magnitude2(const T& u)
-	{
-		return triangulate::magnitude2(u.x, u.y, u.z);
-	}
+    template <typename T = Point>
+    auto magnitude2(const T& u)
+    {
+        return triangulate::magnitude2(u.x, u.y, u.z);
+    }
 
-	template <typename T = Point>
-	float distance(const T& p, const T& q)
-	{
-		return triangulate::magnitude(triangulate::subtract(p, q));
-	}
+    template <typename T = Point>
+    auto distance(const T& p, const T& q)
+    {
+        return triangulate::magnitude(triangulate::subtract(p, q));
+    }
 
-	template <typename T = Point>
-	float distance2(const T& p, const T& q)
-	{
-		return triangulate::magnitude2(triangulate::subtract(p, q));
-	}
+    template <typename T = Point>
+    auto distance2(const T& p, const T& q)
+    {
+        return triangulate::magnitude2(triangulate::subtract(p, q));
+    }
 
     template <typename T = Point>
     T normalize(const T& p)
@@ -301,7 +301,7 @@ namespace triangulate
 
     // Use the first triangle with enough area to define a normal.
     template <typename T = Point>
-    T fastApproxNormalPolygon(const std::vector<T>& polygon, const T& area = {})
+    T fastApproxNormalPolygon(const std::vector<T>& polygon, const T& area = {0.f, 0.f, 0.f})
     {
         const auto n = polygon.size();
 
@@ -366,8 +366,8 @@ namespace triangulate
 	{
 		const auto n = triangulate::sizePolygon(polygon);
 
-		if (n < 3)
-			return {};
+        if (n < 3)
+            return {0.f, 0.f, 0.f};
 
 		double ax(0.0), ay(0.0), az(0.0);
 
@@ -381,7 +381,8 @@ namespace triangulate
 			az += (static_cast<double>(next.x) - item.x) * (static_cast<double>(next.y) + item.y);
 		}
 
-		const T area = {static_cast<float>(ax), static_cast<float>(ay), static_cast<float>(az)};
+        const T area = {static_cast<decltype(T::x)>(ax), static_cast<decltype(T::y)>(ay),
+                        static_cast<decltype(T::z)>(az)};
 
 		if (n == 3)
 		{
@@ -404,19 +405,19 @@ namespace triangulate
 		return triangulate::normalize(area);
 	}
 
-    	// A vector at right angles to the normal
-	template <typename T = Point>
-	T orthogonal(const T& normal)
-	{
-		const T x = {1.f, 0.f, 0.f};
-		const T y = {0.f, 1.f, 0.f};
+    // A vector at right angles to the normal
+    template <typename T = Point>
+    T orthogonal(const T& normal)
+    {
+        const T x = {1.f, 0.f, 0.f};
+        const T y = {0.f, 1.f, 0.f};
 
         if (normal.x == 0.f && normal.y == 0.f)
-			return x;
+            return x;
 
-		return std::abs(normal.x) < std::abs(normal.y) ? unify::cross(normal, x) : unify::cross(normal, y);
-	}
-    
+        return std::abs(normal.x) < std::abs(normal.y) ? triangulate::cross(normal, x) : triangulate::cross(normal, y);
+    }
+
     // Our Newell sum points along the supplied normal for clockwise winding.
     template <typename T = Point>
     bool clockwiseOriented(const std::vector<T>& polygon, const T& normal)
@@ -442,292 +443,249 @@ namespace triangulate
 		T p0, p1, p2;
 	};
 
+    // Convert before subtraction to preserve small offsets along long edges.
+    struct Vector
+    {
+        Vector() : x(0.0), y(0.0), z(0.0) {}
+        Vector(double x, double y, double z) : x(x), y(y), z(z) {}
+
+        template <typename T>
+        explicit Vector(const T& p) : x(p.x), y(p.y), z(p.z) {}
+
+        Vector operator-(const Vector& other) const
+        {
+            return triangulate::subtract(*this, other);
+        }
+
+        double x, y, z;
+    };
+
     template <typename T = Point>
     float triangleAreaSquared(const T& a, const T& b, const T& c)
     {
-        const auto area = triangulate::triangleAreaVector(a, b, c);
+        const auto area = triangulate::triangleAreaVector(Vector(a), Vector(b), Vector(c));
         return static_cast<float>(triangulate::dot(area, area) / 4.0);
     }
 
-	template <typename T = Point>
-	bool convex(const std::vector<T>& polygon, const T& normal)
-	{
-		const auto n = sizePolygon(polygon);
-
-		if( n < 3 ) return false;
-
-		if( n == 3 ) return true;
-
-		auto polygonTurn = TurnDirection::NoTurn;
-
-		for( size_t index = 0; index < n; index++ )
-		{
-			const auto& prev = polygon[(index - 1 + n) % n];
-			const auto& item = polygon[index % n];
-			const auto& next = polygon[(index + 1) % n];
-
-			const T v = subtract(item, prev);
-
-			const auto u = normalize(v);
-
-			const auto itemTurn = turn(prev, u, normal, next);
-
-			if( itemTurn == TurnDirection::NoTurn )
-				continue;
-
-			if( polygonTurn == TurnDirection::NoTurn )
-				polygonTurn = itemTurn;
-
-			if( polygonTurn != itemTurn )
-				return false;
-		}
-
-		return true;
-	}
-
-	template <typename T = Point>
-	bool pointInsideOrEdgeTriangle(const T& a, const T& b, const T& c, const T& p, bool& edge)
-	{
-		static double zero = std::numeric_limits<double>::epsilon();
-
-		// Initialize edge to false
-		edge = false;
-
-		// Vectors from point p to vertices of the triangle
-		const T v0 = subtract(c, a);
-		const T v1 = subtract(b, a);
-		const T v2 = subtract(p, a);
-
-		const auto dot00 = dot(v0, v0);
-		const auto dot01 = dot(v0, v1);
-		const auto dot02 = dot(v0, v2);
-		const auto dot11 = dot(v1, v1);
-		const auto dot12 = dot(v1, v2);
-
-		// Check for degenerate triangle
-		const auto denom = dot00 * dot11 - dot01 * dot01;
-
-		if( std::abs(denom) < zero )
-		{
-			// The triangle is degenerate (i.e., has no area)
-			return false;
-		}
-
-		// Compute barycentric coordinates
-		const auto invDenom = 1.0 / denom;
-
-		const auto u = (dot11 * dot02 - dot01 * dot12) * invDenom;
-		const auto v = (dot00 * dot12 - dot01 * dot02) * invDenom;
-
-		// Check for edge condition
-		if( std::abs(u) < zero || std::abs(v) < zero || std::abs(u + v - 1) < zero )
-			edge = true;
-
-		// Check if point is inside the triangle (including edges)
-		return (u >= 0.0) && (v >= 0.0) && (u + v < 1.0);
-	}
-
-	template <typename T = Point>
-	void removeConsecutiveEqualItems(std::vector<T>& polygon)
-	{
-		if (sizePolygon(polygon) < 2) return;
-
-	        auto new_end = std::unique(polygon.begin(), polygon.end(), [](const T& a, const T& b) {
-	            return equal(a, b);
-	            });
-	
-	        polygon.erase(new_end, polygon.end());
-	}
-
-    //-------------------------------------------------------------------------------------------------------
-
-	template <typename T = Point>
-	bool isEar(const size_t index, const std::vector<T>& polygon, const T& normal)
-	{
-		const auto n = sizePolygon(polygon);
-
-		if( n < 3 ) return false;
-
-		if( n == 3 ) return true;
-
-		bool edge(false);
-
-		const auto prevIndex = (index - 1 + n) % n;
-		const auto itemIndex = index % n;
-		const auto nextIndex = (index + 1) % n;
-
-		const auto& prev = polygon[prevIndex];
-		const auto& item = polygon[itemIndex];
-		const auto& next = polygon[nextIndex];
-
-		const T v = subtract(item, prev);
-
-		const auto u = normalize(v);
-
-		if( turn(prev, u, normal, next) != TurnDirection::Right )
-			return false;
-
-		for( size_t i = 0; i < n; i++ )
-		{
-			if( i == prevIndex ) continue;
-			if( i == itemIndex ) continue;
-			if( i == nextIndex ) continue;
-
-			const auto& point = polygon[i];
-
-			// A point that coincides with a corner of the triangle does not block the ear.
-			// A polygon unified with its holes has such points at both ends of every bridge.
-			if( equal(point, prev) || equal(point, item) || equal(point, next) ) continue;
-
-			if( pointInsideOrEdgeTriangle(prev, item, next, point, edge) )
-				return false;
-		}
-
-		return true;
-	}
-
-	template <typename T = Point>
-	int getBiggestEar(const std::vector<T>& polygon, const T& normal)
-	{
-		const auto n = sizePolygon(polygon);
-
-		if( n == 3 ) return 0;
-
-		if( n == 0 ) return -1;
-
-		int maxIndex(-1);
-
-		double maxArea(std::numeric_limits<double>::min());
-
-		for( size_t index = 0; index < n; index++ )
-		{
-			if( isEar(index, polygon, normal) )
-			{
-				const auto& prev = polygon[(index - 1 + n) % n];
-				const auto& item = polygon[index % n];
-				const auto& next = polygon[(index + 1) % n];
-
-				const auto area = triangleAreaSquared(prev, item, next);
-
-				if( area > maxArea )
-				{
-					maxIndex = static_cast<int>(index);
-
-					maxArea = area;
-				}
-			}
-		}
-
-		return maxIndex;
-	}
-
-	template <typename T = Point>
-	int getOverlappingEar(const std::vector<T>& polygon, const T& normal)
-	{
-		const auto n = sizePolygon(polygon);
-
-		if( n == 3 ) return 0;
-
-		if( n == 0 ) return -1;
-
-		for( size_t index = 0; index < n; index++ )
-		{
-			const auto& prev = polygon[(index - 1 + n) % n];
-			const auto& item = polygon[index % n];
-			const auto& next = polygon[(index + 1) % n];
-
-			const T v_prev = subtract(item, prev);
-
-			const auto n_prev = normalize(v_prev);
-
-			if( turn(prev, n_prev, normal, next) != TurnDirection::NoTurn )
-				continue;
-
-			const T v_next = subtract(next, item);
-
-			const auto n_next = normalize(v_next);
-
-			if( dot(n_prev, n_next) < 0.0 ) //Opposite direction -> ear
-				return static_cast<int>(index);
-		}
-
-		return -1;
-	}
-
-	//-------------------------------------------------------------------------------------------------------
-
-	template <typename P = Point, typename T = Triangle<P>>
-	std::vector<T> fanTriangulation(std::vector<P>& polygon)
-	{
-		std::vector<T> triangles;
-
-		const auto n = sizePolygon(polygon);
-
-		if( n < 3 ) return {};
-
-		for( size_t index = 1; index < n - 1; ++index )
-			triangles.emplace_back(polygon[0], polygon[index], polygon[index + 1]);
-
-		return triangles;
-	}
-
-	template <typename P = Point, typename T = Triangle<P>>
-	std::vector<T> cutTriangulation(std::vector<P>& polygon, const P& normal)
-	{
-		std::vector<T> triangles;
-
-		makeClockwiseOrientation(polygon, normal);
-
-		while( !polygon.empty() )
-		{
-			int index = getBiggestEar(polygon, normal);
-
-			if( index == -1 )
-				index = getOverlappingEar(polygon, normal);
-
-			if( index < 0 )
-				return {};
-
-			const auto n = sizePolygon(polygon);
-			const auto i = static_cast<size_t>(index);
-
-			const auto& prev = polygon[(i - 1 + n) % n];
-			const auto& item = polygon[i % n];
-			const auto& next = polygon[(i + 1) % n];
-
-			triangles.emplace_back(prev, item, next);
-
-			polygon.erase(polygon.begin() + index);
-
-			if( polygon.size() < 3 ) break;
-		}
-
-		return polygon.size() == 2 ? triangles : std::vector<T>();
-	}
-
-	template <typename P = Point, typename T = Triangle<P>>
-	std::vector<T> triangulate(const std::vector<P>& polygon)
-	{
-		std::vector<P> copy(polygon);
-
-		triangulate::removeConsecutiveEqualItems(copy);
+    // A shallow turn can still change which diagonals lie inside the polygon.
+    // Positive area follows the clockwise convention of normalPolygon.
+    inline double signedArea(const Vector& a, const Vector& b, const Vector& c, const Vector& normal)
+    {
+        return triangulate::dot(triangulate::cross(c - a, b - a), normal) / 2;
+    }
+
+    template <typename T = Point>
+    bool convex(const std::vector<T>& polygon, const T& normal)
+    {
+        const auto n = triangulate::sizePolygon(polygon);
+        if (n < 3)
+            return false;
+
+        double direction = 0;
+        for (size_t i = 0; i < n; ++i)
+        {
+            const Vector prev(polygon[i == 0 ? n - 1 : i - 1]);
+            const Vector item(polygon[i]);
+            const Vector next(polygon[triangulate::nextIndex(n, i)]);
+            const auto side = triangulate::signedArea(prev, item, next, Vector(normal));
+            if (side == 0)
+                continue;
+
+            if (direction != 0 && (direction < 0) != (side < 0))
+                return false;
+
+            direction = side;
+        }
+        return direction != 0;
+    }
+
+    template <typename T = Point>
+    bool pointInsideOrEdgeTriangle(const T& a, const T& b, const T& c, const T& p, bool& edge)
+    {
+        edge = false;
+        const Vector first(a), second(b), third(c), point(p);
+        const auto ab = second - first;
+        const auto area = triangulate::cross(third - first, ab);
+        if (triangulate::dot(area, area) <= epsilon2 * epsilon2)
+            return false;
+
+        // With the clockwise normal, the interior is on the right of all three sides.
+        const auto normal = triangulate::normalize(area);
+        const auto sideAB = triangulate::turn(first, ab, normal, point);
+        if (sideAB == TurnDirection::Left)
+            return false;
+
+        const auto sideBC = triangulate::turn(second, third - second, normal, point);
+        if (sideBC == TurnDirection::Left)
+            return false;
+
+        const auto sideCA = triangulate::turn(third, first - third, normal, point);
+        if (sideCA == TurnDirection::Left)
+            return false;
+
+        edge = sideAB == TurnDirection::NoTurn || sideBC == TurnDirection::NoTurn || sideCA == TurnDirection::NoTurn;
+        return true;
+    }
+
+    template <typename T = Point>
+    void removeConsecutiveEqualItems(std::vector<T>& polygon)
+    {
+        const auto end = std::unique(polygon.begin(), polygon.end(), [](const T& a, const T& b)
+        {
+            return triangulate::equal(a, b);
+        });
+        polygon.erase(end, polygon.end());
+    }
+
+    template <typename T = Point>
+    bool isEar(const size_t index, const std::vector<T>& polygon, const T& normal)
+    {
+        const auto n = triangulate::sizePolygon(polygon);
+        if (n < 3)
+            return false;
+
+        const auto i = index % n;
+        const auto& prev = polygon[i == 0 ? n - 1 : i - 1];
+        const auto& item = polygon[i];
+        const auto& next = polygon[triangulate::nextIndex(n, i)];
+        const Vector a(prev), b(item), c(next), direction(normal);
+        if (triangulate::signedArea(a, b, c, direction) <= 0)
+            return false;
+
+        for (const auto& p : polygon)
+        {
+            // The two ends of a bridge occur more than once in the unified contour.
+            if (triangulate::equal(p, prev) || triangulate::equal(p, item) || triangulate::equal(p, next))
+                continue;
+
+            // A vertex on the diagonal blocks the ear, even in a very thin triangle.
+            const Vector point(p);
+            if (triangulate::signedArea(c, a, point, direction) >= 0 &&
+                triangulate::signedArea(a, b, point, direction) >= 0 &&
+                triangulate::signedArea(b, c, point, direction) >= 0)
+                return false;
+        }
+        return true;
+    }
+
+    template <typename T = Point>
+    int getBiggestEar(const std::vector<T>& polygon, const T& normal)
+    {
+        const auto n = triangulate::sizePolygon(polygon);
+        if (n < 3 || !std::in_range<int>(n - 1))
+            return -1;
+
+        int index = -1;
+        double maxArea = 0;
+        for (size_t i = 0; i < n; ++i)
+        {
+            const auto& prev = polygon[i == 0 ? n - 1 : i - 1];
+            const auto& next = polygon[triangulate::nextIndex(n, i)];
+            const auto area = triangulate::signedArea(Vector(prev), Vector(polygon[i]), Vector(next), Vector(normal));
+            if (area > maxArea && triangulate::isEar(i, polygon, normal))
+            {
+                index = static_cast<int>(i);
+                maxArea = area;
+            }
+        }
+        return index;
+    }
+
+    template <typename T = Point>
+    int getOverlappingEar(const std::vector<T>& polygon, const T& normal)
+    {
+        const auto n = triangulate::sizePolygon(polygon);
+        if (n < 3 || !std::in_range<int>(n - 1))
+            return -1;
+
+        for (size_t i = 0; i < n; ++i)
+        {
+            const Vector prev(polygon[i == 0 ? n - 1 : i - 1]);
+            const Vector item(polygon[i]);
+            const Vector next(polygon[triangulate::nextIndex(n, i)]);
+            const auto u = item - prev;
+            if (triangulate::turn(prev, u, Vector(normal), next) == TurnDirection::NoTurn &&
+                triangulate::dot(u, next - item) < 0)
+                return static_cast<int>(i);
+        }
+        return -1;
+    }
+
+    template <typename P = Point, typename T = Triangle<P>>
+    std::vector<T> fanTriangulation(std::vector<P>& polygon)
+    {
+        const auto n = triangulate::sizePolygon(polygon);
+        if (n < 3)
+            return {};
+
+        std::vector<T> triangles;
+        triangles.reserve(n - 2);
+        for (size_t i = 1; i + 1 < n; ++i)
+        {
+            // A flat fan triangle needs a different diagonal to retain the boundary vertex.
+            if (triangulate::triangleAreaSquared(polygon[0], polygon[i], polygon[i + 1]) == 0)
+                return {};
+            triangles.emplace_back(polygon[0], polygon[i], polygon[i + 1]);
+        }
+        return triangles;
+    }
+
+    template <typename P = Point, typename T = Triangle<P>>
+    std::vector<T> cutTriangulation(std::vector<P>& polygon, const P& normal)
+    {
+        triangulate::makeOpenPolygon(polygon);
+        if (polygon.size() < 3)
+            return {};
+
+        std::vector<T> triangles;
+        triangles.reserve(polygon.size() - 2);
+        triangulate::makeClockwiseOrientation(polygon, normal);
+
+        while (polygon.size() >= 3)
+        {
+            const int index = triangulate::getBiggestEar(polygon, normal);
+            if (index < 0)
+            {
+                const int overlap = triangulate::getOverlappingEar(polygon, normal);
+                if (overlap < 0)
+                    return {};
+
+                // A retraced edge encloses no area.
+                polygon.erase(polygon.begin() + overlap);
+                triangulate::removeConsecutiveEqualItems(polygon);
+                triangulate::makeOpenPolygon(polygon);
+                continue;
+            }
+
+            const auto n = polygon.size();
+            const auto i = static_cast<size_t>(index);
+            triangles.emplace_back(polygon[i == 0 ? n - 1 : i - 1], polygon[i], polygon[triangulate::nextIndex(n, i)]);
+            polygon.erase(polygon.begin() + index);
+        }
+        return triangles;
+    }
+
+    template <typename P = Point, typename T = Triangle<P>>
+    std::vector<T> triangulate(const std::vector<P>& polygon)
+    {
+        std::vector<P> copy(polygon);
+        triangulate::removeConsecutiveEqualItems(copy);
         triangulate::makeOpenPolygon(copy);
+        if (copy.size() < 3)
+            return {};
+        if (copy.size() == 3)
+            return triangulate::fanTriangulation<P, T>(copy);
 
-		if( copy.size() < 3 ) return {};
+        const auto normal = triangulate::normalPolygon(copy);
+        if (triangulate::convex(copy, normal))
+        {
+            auto triangles = triangulate::fanTriangulation<P, T>(copy);
+            if (!triangles.empty())
+                return triangles;
+        }
 
-		if( copy.size() == 3 )
-		{
-			std::vector<T> triangle;
-
-			triangle.emplace_back(copy[0], copy[1], copy[2]);
-
-			return triangle;
-		}
-
-		const auto normal = triangulate::normalPolygon(copy);
-
-		return convex<P>(copy, normal) ? fanTriangulation<P, T>(copy) : cutTriangulation<P, T>(copy, normal);
-	}
+        return triangulate::cutTriangulation<P, T>(copy, normal);
+    }
 }
 
 #endif // TRIANGULATE_POLYGON
