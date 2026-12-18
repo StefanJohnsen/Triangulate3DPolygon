@@ -1,6 +1,6 @@
 // Build from test with cl /EHsc /std:c++17 /O2 TriangulatePolygonTests.cpp
 // Add /I..\.. to test contours from the sibling Unify3DPolygon repository.
-// Run TriangulatePolygonTests --stress for 10,000 additional contours.
+// Run TriangulatePolygonTests --stress for three large polygons and 10,000 radial contours.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -248,6 +248,112 @@ static void checkRadialContours()
             }
         }
     }
+}
+
+static void checkKochSnowflake()
+{
+    // Starting at 3^5 keeps the coordinates integral through five subdivisions.
+    constexpr float side = 243;
+    Polygon polygon{{side, 0, 0}, {0, side, 0}, {0, 0, side}};
+    double area = side * side / 2;
+    double tipArea = area;
+    for (int level = 0; level < 5; ++level)
+    {
+        Polygon next;
+        next.reserve(4 * polygon.size());
+        for (size_t i = 0; i < polygon.size(); ++i)
+        {
+            const auto& a = polygon[i];
+            const auto& b = polygon[(i + 1) % polygon.size()];
+            const Point d{(b.x - a.x) / 3, (b.y - a.y) / 3, (b.z - a.z) / 3};
+            const Point first{a.x + d.x, a.y + d.y, a.z + d.z};
+
+            // In the plane x + y + z = 243, (-d.z, -d.x, -d.y) turns d outwards by 60 degrees.
+            next.push_back(a);
+            next.push_back(first);
+            next.emplace_back(first.x - d.z, first.y - d.x, first.z - d.y);
+            next.emplace_back(b.x - d.x, b.y - d.y, b.z - d.z);
+        }
+
+        // Each old edge adds one triangle with a ninth of the previous tip's projected area.
+        tipArea /= 9;
+        area += static_cast<double>(polygon.size()) * tipArea;
+        checkMesh(next, 4 * polygon.size() - 2, area);
+        polygon.swap(next);
+    }
+
+    std::reverse(polygon.begin(), polygon.end());
+    checkMesh(polygon, 3070, -area);
+}
+
+static void checkHilbertStrip()
+{
+    Polygon curve{{0, 0, 0}};
+    for (float size = 1; size < 32; size *= 2)
+    {
+        // Turn the first and last quadrants so consecutive points stay one unit apart.
+        Polygon next;
+        next.reserve(4 * curve.size());
+        for (const auto& p : curve)
+            next.emplace_back(p.y, p.x, 0.f);
+        for (const auto& p : curve)
+            next.emplace_back(p.x, p.y + size, 0.f);
+        for (const auto& p : curve)
+            next.emplace_back(p.x + size, p.y + size, 0.f);
+        for (const auto& p : curve)
+            next.emplace_back(2 * size - 1 - p.y, size - 1 - p.x, 0.f);
+        curve.swap(next);
+    }
+
+    // Follow the right edge out and back. Only bends and endpoints need vertices.
+    constexpr float halfWidth = 0.375f;
+    Polygon polygon;
+    polygon.reserve(2 * curve.size());
+    for (int side = 0; side < 2; ++side)
+    {
+        for (size_t i = 0; i < curve.size(); ++i)
+        {
+            const auto& prev = curve[i == 0 ? i : i - 1];
+            const auto& next = curve[i + 1 == curve.size() ? i : i + 1];
+            const float dx = next.x - prev.x;
+            const float dy = next.y - prev.y;
+            if (std::abs(dx) == 2 || std::abs(dy) == 2)
+                continue;
+
+            polygon.emplace_back(curve[i].x + halfWidth * dy, curve[i].y - halfWidth * dx, 0.f);
+        }
+        std::reverse(curve.begin(), curve.end());
+    }
+
+    // The 1,023 unit segments meet at square corners, with no extra length at either end.
+    checkMesh(polygon, 1638, 1023 * 2 * halfWidth);
+}
+
+static void checkSpiral()
+{
+    constexpr size_t segmentsPerTurn = 96;
+    constexpr size_t turns = 12;
+    constexpr size_t segments = turns * segmentsPerTurn;
+    constexpr double step = 2 * pi / segmentsPerTurn;
+    constexpr double width = 0.875;
+    constexpr double radius = 2;
+
+    vector<Position> polygon, inner;
+    polygon.reserve(2 * (segments + 1));
+    inner.reserve(segments + 1);
+    for (size_t i = 0; i <= segments; ++i)
+    {
+        const double angle = step * static_cast<double>(i % segmentsPerTurn);
+        const double r = radius + static_cast<double>(i) / segmentsPerTurn;
+        const double x = std::cos(angle), y = std::sin(angle);
+        polygon.emplace_back((r + width) * x, (r + width) * y, 0);
+        inner.emplace_back(r * x, r * y, 0);
+    }
+    polygon.insert(polygon.end(), inner.rbegin(), inner.rend());
+
+    // The two radial ends contribute no area. Subtract the inner chord areas from the outer ones.
+    const double area = segments * std::sin(step) * width * (2 * radius + turns + width) / 2;
+    checkMesh(polygon, 2 * segments, area);
 }
 
 int main(int argc, char* argv[])
@@ -583,7 +689,12 @@ int main(int argc, char* argv[])
     std::cout << "SKIP  Unify3DPolygon integration tests (add the parent directory to the include path)\n";
 #endif
     if (argc == 2)
+    {
+        test("Inclined Koch snowflake with 3,072 vertices", checkKochSnowflake);
+        test("Hilbert strip on a 32 by 32 grid", checkHilbertStrip);
+        test("Twelve-turn spiral with a 1/8 radial gap", checkSpiral);
         test("10,000 radial contours at five scales", checkRadialContours);
+    }
 
     std::cout << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;

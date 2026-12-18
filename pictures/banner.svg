@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1728 910" width="1728" height="910" font-family="Segoe UI, Arial, sans-serif">
+  <title>Triangulate3DPolygon</title>
+  <desc>The eight vertices of a tilted U-shaped polygon form six triangles. Red arrows show the normal to the plane.</desc>
+  <defs>
+    <radialGradient id="sky" cx="51%" cy="52%" r="67%">
+      <stop stop-color="#30235c"/>
+      <stop offset=".58" stop-color="#191038"/>
+      <stop offset="1" stop-color="#060414"/>
+    </radialGradient>
+    <linearGradient id="grid" x2="0" y2="1">
+      <stop stop-color="#9b73f3" stop-opacity="0"/>
+      <stop offset="1" stop-color="#9b73f3" stop-opacity=".19"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2=".45">
+      <stop stop-color="#052d78"/>
+      <stop offset=".6" stop-color="#014fa9"/>
+      <stop offset="1" stop-color="#087ace"/>
+    </linearGradient>
+    <linearGradient id="arrow">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+
+    <!-- The polygon and the five diagonals use the coordinates from the usage example,
+         projected onto the screen before the final rotation. -->
+    <g id="profile" fill="white">
+      <path d="M-276.348 109.287 L220.913 133.328 L276.348 -109.287 L152.033 -115.297 L115.076 46.446 L-133.554 34.426 L-96.598 -127.318 L-220.913 -133.328 Z"
+            fill="url(#blue)" stroke="white" stroke-linejoin="round" stroke-width="3.2"/>
+      <circle cx="-276.348" cy="109.287" r="7.8"/>
+      <circle cx="220.913" cy="133.328" r="7.8"/>
+      <circle cx="276.348" cy="-109.287" r="7.8"/>
+      <circle cx="152.033" cy="-115.297" r="7.8"/>
+      <circle cx="115.076" cy="46.446" r="7.8"/>
+      <circle cx="-133.554" cy="34.426" r="7.8"/>
+      <circle cx="-96.598" cy="-127.318" r="7.8"/>
+      <circle cx="-220.913" cy="-133.328" r="7.8"/>
+    </g>
+    <path id="diagonals" fill="none" stroke="white" stroke-width="3.2"
+          d="M152.033 -115.297 L220.913 133.328
+               M-276.348 109.287 L-96.598 -127.318
+               M115.076 46.446 L220.913 133.328
+               M115.076 46.446 L-276.348 109.287
+               M-133.554 34.426 L-276.348 109.287"/>
+    <g id="normal" transform="translate(-17.033 88.301)" fill="#ff2b35">
+      <path d="M0 0 H51 M0 -19 H19 V0" fill="none" stroke="#d6ebff" stroke-width="2.6"/>
+      <circle r="7.5"/>
+      <path d="M0 -7 V-254" fill="none" stroke="#ff2b35" stroke-width="4" stroke-dasharray="18 12"/>
+      <path d="M0 -286 L-12 -247 H12 Z"/>
+    </g>
+  </defs>
+
+  <rect width="1728" height="910" fill="url(#sky)"/>
+  <g fill="none" stroke="url(#grid)" stroke-width="1.6">
+    <path d="M432 540 L-576 910 M480 540 L-416 910 M528 540 L-256 910 M576 540 L-96 910
+             M624 540 L64 910 M672 540 L224 910 M720 540 L384 910 M768 540 L544 910
+             M816 540 L704 910 M864 540 V910 M912 540 L1024 910 M960 540 L1184 910
+             M1008 540 L1344 910 M1056 540 L1504 910 M1104 540 L1664 910 M1152 540 L1824 910
+             M1200 540 L1984 910 M1248 540 L2144 910 M1296 540 L2304 910
+             M0 560 H1728 M0 582 H1728 M0 609 H1728 M0 642 H1728 M0 683 H1728
+             M0 735 H1728 M0 803 H1728 M0 893 H1728"/>
+  </g>
+
+  <g transform="translate(430 451) rotate(17)">
+    <use xlink:href="#profile"/>
+    <use xlink:href="#normal"/>
+  </g>
+  <path fill="url(#arrow)" d="M774 441 H855 V403 L949 465 855 527 V489 H774 Z"/>
+  <g transform="translate(1298 451) rotate(17)">
+    <use xlink:href="#profile"/>
+    <use xlink:href="#diagonals"/>
+    <use xlink:href="#normal"/>
+  </g>
+  <g text-anchor="middle" font-size="48" fill="#96c8ff">
+    <text x="864" y="124" font-size="78" font-weight="700" fill="white">Triangulate<tspan fill="#518cff">3DPolygon</tspan></text>
+    <text x="430" y="756">8 vertices</text>
+    <text x="1298" y="756">6 triangles</text>
+  </g>
+</svg>

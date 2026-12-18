@@ -1,183 +1,115 @@
-![Banner](pictures/banner.jpg)
+![A tilted concave polygon before and after triangulation. Red arrows show the normal to the plane.](pictures/banner.jpg)
+
 # Triangulate 3D polygon
 
-Triangulate3DPolygon is a header-only file offering a template-based solution for triangulating three-dimensional, non-complex polygons. This solution is self-contained, requiring no external libraries except for the inclusion of `<vector>` and `<cmath>`.
+[TriangulatePolygon.h](TriangulatePolygon.h) is a single C++ header for splitting a planar 3D polygon into triangles. Each triangle uses three of the original vertices and follows the winding of the polygon.
 
 ### Compatibility and Dependencies
 - C++17 or later
 - Standard Template Library (STL)
 
 ### Supported polygons
-The solution works for all kinds of 3D non-complex polygons, concave or convex, open or closed. The routine does not produce new vertices to triangulate the polygon.
+- The polygon can be convex or concave. Its edges must not cross.
+- The vertices must lie in one plane. The plane can have any orientation in 3D.
+- List the vertices clockwise or counterclockwise. Repeating the first vertex at the end is optional.
+- For a [polygon with holes](#a-falcon-with-three-holes), connect the holes to the outline with [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon) first.
 
 ### OS Support
 - Windows
 - Linux
 - macOS
 
-## Solution
-The solution uses two techniques for triangulation:
+### Usage
 
-**Convex Polygons:** Fan triangulation method is utilized for convex polygons, efficiently dividing the polygon into triangles originating from a central point.
-
-**Concave Polygons:** Earcut triangulation algorithm is used for concave polygons. This method identifies and cuts triangles from the inward-curving parts of the polygon, resulting in a triangulated mesh. 
-
-## Usage
-
-`TriangulatePolygon.h` is a single-header utility.
-
-1. Copy `TriangulatePolygon.h` into your project
-2. Include it where needed
-
-```cpp
-#include "TriangulatePolygon.h"
-```
-
-### Minimal example (quad)
-
-A simple example that triangulates a 4-point polygon (a square):
+Copy `TriangulatePolygon.h` to your project and include it. The eight vertices below form a U-shaped polygon in the plane `z = y`.
 
 ```cpp
 #include <iostream>
 #include <vector>
 
-#include "TriangulatePolygon.h"
-
-int main()
-{
-    std::vector<triangulate::Point> polygon;
-
-    polygon.emplace_back(0.0f, 0.0f, 0.0f);
-    polygon.emplace_back(2.0f, 0.0f, 0.0f);
-    polygon.emplace_back(2.0f, 2.0f, 0.0f);
-    polygon.emplace_back(0.0f, 2.0f, 0.0f);
-    
-    const auto triangles = triangulate::triangulate(polygon);
-
-    std::cout << "Triangles " << triangles.size() << std::endl;
-}
-```
-Output:
-```cpp
-Triangles 2
-```
-
-## Practical example (larger concave polygon)
-
-The [falcon.obj](test/falcon.obj) file contains a single polygon outlining a falcon.
-Run the examples from the repository root so they can read the models in `test/`.
-
-<img width="360" height="376" alt="image" src="https://github.com/user-attachments/assets/f3369d9d-010f-4122-a1b1-77eadb54c302" />
-
-
-The examples use [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load the polygon.
-
-```cpp
-#include <iostream>
-#include <vector>
-
-#include "WavefrontOBJ.h"
 #include "TriangulatePolygon.h"
 
 using triangulate::Point;
 
 int main()
 {
-    std::vector<std::vector<Point>> polygons;
-
-    if (obj::loadPolygons("test/falcon.obj", polygons) == 0)
-        return 1;
-
-    const auto& polygon = polygons.front();
-    std::cout << "Polygon with " << polygon.size() << " points." << std::endl;
+    const std::vector<Point> polygon{
+        {0, 0, 0}, {8, 0, 0}, {8, 6, 6}, {6, 6, 6},
+        {6, 2, 2}, {2, 2, 2}, {2, 6, 6}, {0, 6, 6}
+    };
 
     const auto triangles = triangulate::triangulate(polygon);
-    std::cout << "Polygon triangulated into " << triangles.size() << " triangles." << std::endl;
 
+    std::cout << triangles.size() << " triangles\n";
     return 0;
 }
 ```
-Output:
-```bash
-Polygon with 88 points.
-Polygon triangulated into 85 triangles.
+
+```text
+6 triangles
 ```
 
-### Example B: Using your own point type (external struct/class)
+`triangulate::triangulate` leaves the input unchanged. In this example it returns a `std::vector<triangulate::Triangle<Point>>`. Each triangle stores its three points in `p0`, `p1` and `p2`.
 
-You can triangulate polygons using your own point type T (struct/class).
-Requirements:
+To use your own point type, replace `using triangulate::Point;` in the example with the definition below. The type needs public `x`, `y` and `z` members of type `float` or `double` and must support initialization from three coordinates.
 
-- T must be constructible as: T(x, y, z)
-- x, y, z can be float or double (match what you load / store)
-
-Here is a minimal example point type:
-
-```C++
-struct TestPoint
+```cpp
+struct Point
 {
-	TestPoint() : x(0.f), y(0.f), z(0.f) {}
-	TestPoint(const float& x, const float& y, const float& z) : x(x), y(y), z(z) {}
-	float x;
-	float y;
-	float z;
+    double x, y, z;
 };
 ```
 
-Full example:
+### How it works
 
-```C++
+The routine removes consecutive duplicates and a repeated closing point. It compares each coordinate with a tolerance of `1e-6f` by default. To change the tolerance, define `TRIANGULATE_EPSILON` before including the header.
+
+A simple polygon with `n` remaining vertices gives `n - 2` triangles. If fewer than three vertices remain or the routine cannot complete the triangulation, it returns an empty vector.
+
+- **Convex polygons** use a triangle fan starting at the first vertex. If a fan triangle has zero area, the routine switches to ear clipping.
+- **Concave polygons** use ear clipping. An ear is a triangle formed by a convex corner and its two neighbours. No other vertex may lie inside the triangle or on its edges. At each step the routine cuts off the valid ear with the largest area.
+
+## Practical example (triangulate a falcon)
+
+The face in [falcon.obj](test/falcon.obj) lists 88 points. The last point repeats the first, leaving **87 vertices** and **85 triangles**.
+
+![The falcon outline and its 85 triangles, followed by three successive ear cuts along the top of the head.](pictures/falcon.png)
+*The three close-ups show triangles 7, 8 and 9 in the order the routine returns them. Each orange triangle shares one edge with the remaining polygon.*
+
+Both falcon examples use [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to read the OBJ files. Add `WavefrontOBJ.h` to your include path and run the examples from the repository root.
+
+```cpp
 #include <iostream>
 #include <vector>
 
 #include "WavefrontOBJ.h"
 #include "TriangulatePolygon.h"
 
-struct TestPoint
-{
-	TestPoint() : x(0.f), y(0.f), z(0.f) {}
-	TestPoint(const float& x, const float& y, const float& z) : x(x), y(y), z(z) {}
-	float x;
-	float y;
-	float z;
-};
+using Polygon = std::vector<triangulate::Point>;
 
 int main()
 {
-    std::vector<std::vector<TestPoint>> polygons;
-
-    if (obj::loadPolygons("test/falcon.obj", polygons) == 0)
+    std::vector<Polygon> polygons;
+    if (obj::loadPolygons("test/falcon.obj", polygons) != 1)
         return 1;
 
-    const auto& polygon = polygons.front();
-    std::cout << "Polygon with " << polygon.size() << " points." << std::endl;
+    const auto& falcon = polygons.front();
+    const auto triangles = triangulate::triangulate(falcon);
 
-    const auto triangles = triangulate::triangulate(polygon);
-    std::cout << "Polygon triangulated into " << triangles.size() << " triangles." << std::endl;
-
+    std::cout << falcon.size() << " points in the OBJ face\n";
+    std::cout << triangles.size() << " triangles\n";
     return 0;
 }
-
 ```
-Output:
-```bash
-Polygon with 88 points.
-Polygon triangulated into 85 triangles.
+
+```text
+88 points in the OBJ face
+85 triangles
 ```
-<br>
 
-## Resulting Triangulation
-<img width="426" height="426" alt="image" src="https://github.com/user-attachments/assets/85690a19-f115-42e7-8320-f274956f7c8a" />
-  
-## Polygon with holes
+## A falcon with three holes
 
-To triangulate a polygon with holes, combine Triangulate3DPolygon (this repo) with [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon). `unify::unify` uses bridges to join the outline and holes into one polygon. Pass that polygon directly to `triangulate::triangulate`.
-
-<img width="640" alt="A white falcon with three circular holes on the left and the same falcon triangulated in colour on the right" src="pictures/falcon-holes.png" />
-
-*The outline from [falcon.obj](test/falcon.obj) and three circular holes from [hole.obj](test/hole.obj) produce 163 triangles. Each hole has 24 vertices.*
-
-This example uses [WavefrontOBJ](https://github.com/StefanJohnsen/WavefrontOBJ) to load both files. Compile with C++17 or later and run it from the repository root.
+[hole.obj](test/hole.obj) adds three circular holes to the same outline. Each hole has 24 vertices. Use `UnifyPolygon.h` from [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon) to join the four contours into one polygon, then pass it directly to `triangulate::triangulate`.
 
 ```cpp
 #include <iostream>
@@ -197,35 +129,51 @@ int main()
     if (obj::loadPolygons("test/falcon.obj", exterior) != 1)
         return 1;
 
-    if (obj::loadPolygons("test/hole.obj", holes) == 0)
+    if (obj::loadPolygons("test/hole.obj", holes) != 3)
         return 1;
 
     const auto polygon = unify::unify(exterior.front(), holes);
     const auto triangles = triangulate::triangulate(polygon);
 
-    std::cout << "Polygon triangulated into " << triangles.size() << " triangles.\n";
+    std::cout << polygon.size() << " points in the unified polygon\n";
+    std::cout << triangles.size() << " triangles\n";
     return 0;
 }
 ```
 
 ```text
-Polygon triangulated into 163 triangles.
+165 points in the unified polygon
+163 triangles
 ```
+
+The outline and the holes have `87 + 3 × 24 = 159` distinct vertices. The path crosses each bridge twice, adding six entries to the polygon. That gives `165 - 2 = 163` triangles.
+
+![The falcon with three orange bridges, the resulting 163 triangles and an enlarged view of the three open holes.](pictures/falcon-holes.png)
+*Each orange bridge becomes a shared edge between two triangles. The colours distinguish neighbouring triangles.*
 
 ## Tests
 
-See the [test guide](test/README.md) for the sample models, build instructions and optional stress test.
+The largest contour below has **3,072 vertices**. Select an image to see the full triangulation and the details checked by [TriangulatePolygonTests.cpp](test/TriangulatePolygonTests.cpp).
+
+<p align="center">
+  <a href="test/README.md#koch-snowflake"><img src="pictures/test-snowflake.png" width="31%" alt="Triangles at a tip of the Koch snowflake" title="Koch snowflake · 3,070 triangles"></a>
+  <a href="test/README.md#hilbert-strip"><img src="pictures/test-hilbert.png" width="31%" alt="Right-angle turns in the Hilbert strip" title="Hilbert strip · 1,638 triangles"></a>
+  <a href="test/README.md#twelve-turn-spiral"><img src="pictures/test-spiral.png" width="31%" alt="Triangles along successive turns of the spiral" title="Spiral · 2,304 triangles"></a>
+  <br>
+  <a href="test/README.md#gear-with-128-teeth"><img src="pictures/test-gear.png" width="31%" alt="Triangles at the rim of a 128-tooth gear" title="Gear · 254 triangles"></a>
+  <a href="test/README.md#maze-with-32-walls"><img src="pictures/test-maze.png" width="31%" alt="Triangles at the turns of the inclined maze" title="Maze · 130 triangles"></a>
+  <a href="test/README.md#radial-polygons"><img src="pictures/test-radial.png" width="31%" alt="A 49-vertex radial polygon split into 47 triangles" title="Radial polygons · 10,000 cases"></a>
+</p>
+
+The [default tests](test/README.md#run-the-tests) need only a C++17 compiler and the standard library. Add `--stress` to run the snowflake, Hilbert strip and spiral tests along with 10,000 radial polygons at five scales. [View results](test/README.md#results).
 
 ## References
-The following sources have been utilized in the development of this solution.
 
-[Paul Bourke: The shortest line between two lines in 3D](https://paulbourke.net/geometry/pointlineplane/)
-
-[OpenGL Wiki: Calculating a Surface Normal - Newell's Method](https://www.khronos.org/opengl/wiki/Calculating_a_Surface_Normal)
-
-[Wikipedia: Fan triangulation](https://en.wikipedia.org/wiki/Fan_triangulation)
-
-[Wikipedia: Two ears theorem](https://en.wikipedia.org/wiki/Two_ears_theorem)
+- [The shortest line between two lines in 3D](https://paulbourke.net/geometry/pointlineplane/) by Paul Bourke
+- [Calculating a surface normal with Newell's method](https://www.khronos.org/opengl/wiki/Calculating_a_Surface_Normal) on the OpenGL Wiki
+- [Fan triangulation](https://en.wikipedia.org/wiki/Fan_triangulation) on Wikipedia
+- [Two ears theorem](https://en.wikipedia.org/wiki/Two_ears_theorem) on Wikipedia
 
 ## License
-This software is released under the MIT License terms.
+
+This software is released under the [MIT License](LICENSE).
