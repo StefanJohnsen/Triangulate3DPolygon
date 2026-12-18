@@ -419,7 +419,23 @@ int main(int argc, char* argv[])
                 else
                     require(direction == TurnDirection::NoTurn, "On line");
             }
+
+            constexpr float e = triangulate::epsilon;
+            const Point above{0, 0.5f * e, 0}, below{0, -0.5f * e, 0};
+            require(triangulate::turn(Point{}, edge, normal, above, 0.f) == TurnDirection::Left, "Strict left");
+            require(triangulate::turn(Point{}, edge, normal, below, 0.f) == TurnDirection::Right, "Strict right");
+            require(triangulate::turn(Point{}, edge, normal, edge, 0.f) == TurnDirection::NoTurn, "Strict on line");
+
+            const auto narrow = triangulate::turn(Point{}, edge, normal, above, 0.25f * e);
+            const auto wide = triangulate::turn(Point{}, edge, normal, Point{0, 2.f * e, 0}, 4.f * e);
+            require(narrow == TurnDirection::Left, "Reduced tolerance");
+            require(wide == TurnDirection::NoTurn, "Increased tolerance");
         }
+
+        // Squaring this offset would round it to zero.
+        const Position origin{0, 0, 0}, edge{1, 0, 0}, normal{0, 0, 1};
+        const auto side = triangulate::turn(origin, edge, normal, Position{0, 1e-200, 0}, 0.f);
+        require(side == TurnDirection::Left, "Zero tolerance lost the sign of a small double precision offset");
     });
     test("Triangle boundary", []
     {

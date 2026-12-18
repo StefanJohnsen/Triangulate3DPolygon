@@ -253,15 +253,22 @@ namespace triangulate
 	};
 
     template <typename T = Point>
-    TurnDirection turn(const T& p, const T& u, const T& n, const T& q)
+    TurnDirection turn(const T& p, const T& u, const T& n, const T& q, float tolerance = epsilon)
     {
         const auto v = triangulate::subtract(q, p);
-        const auto dot = triangulate::dot(triangulate::cross(v, u), n);
+        const auto side = triangulate::dot(triangulate::cross(v, u), n);
 
-        if (dot * dot <= epsilon2 * triangulate::dot(u, u))
+        if (side == 0.0)
             return TurnDirection::NoTurn;
 
-        return dot > 0.0 ? TurnDirection::Right : TurnDirection::Left;
+        if (tolerance > 0.f)
+        {
+            const auto limit2 = tolerance * tolerance * triangulate::dot(u, u);
+            if (side * side <= limit2)
+                return TurnDirection::NoTurn;
+        }
+
+        return side > 0.0 ? TurnDirection::Right : TurnDirection::Left;
     }
 
 	template <typename T = Point>
