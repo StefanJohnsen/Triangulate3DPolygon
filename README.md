@@ -171,18 +171,9 @@ The [default tests](test/README.md#run-the-tests) need only a C++17 compiler and
 
 [Robust calculations for 3D polygons](math/README.md) explains how the code handles rounding, thin faces and nearly parallel lines. Explore the [illustrated examples](math/Examples.md), rotate them in the [offline viewer](math/Explore.html) or [run the 58 math tests](math/README.md#run-the-math-tests).
 
-## Orientation in 3D
-
-Use `turn(p, u, normal, q)` for a line through `p` with direction `u`. When you have both endpoints, use `turnOnLine(a, b, normal, q)` to keep the original coordinates available if rounding affects `b - a`.
-
-Both functions return `Left`, `Right` or `NoTurn`. With a unit normal and points in the same plane, the default tolerance is a perpendicular distance of `1e-6` in model units. Pass `0.0` as the last argument to test the sign alone.
-
-The fast calculation uses `double` and estimates roundoff in both the determinant and the distance limit. When roundoff could change the answer, the test recomputes the 3D determinant and, if needed, the distance comparison using floating-point expansions. This C++17 adaptation uses `std::fma` to recover product errors. Use finite coordinates, round-to-nearest arithmetic and no fast-math optimizations. Extreme differences in scale can still cause underflow.
-
-The expansion arithmetic is adapted from Jonathan Richard Shewchuk's public-domain [predicates.c](https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c). See his [original implementation notes](https://www.cs.cmu.edu/~quake/robust.html) and [Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates](https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf) (1997).
-
 ## References
 
+- [Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates](https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf) by Jonathan Richard Shewchuk (1997)
 - [The shortest line between two lines in 3D](https://paulbourke.net/geometry/pointlineplane/) by Paul Bourke
 - [Calculating a surface normal with Newell's method](https://www.khronos.org/opengl/wiki/Calculating_a_Surface_Normal) on the OpenGL Wiki
 - [Fan triangulation](https://en.wikipedia.org/wiki/Fan_triangulation) on Wikipedia
