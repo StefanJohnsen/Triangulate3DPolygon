@@ -131,20 +131,20 @@ static void checkStarts(vector<P> polygon, double area)
 }
 
 // Alternating cuts leave a passage around the tip of each wall.
-static Polygon maze(float gap)
+static Polygon maze(double gap)
 {
     Polygon polygon{{0, 0, 0}};
     polygon.reserve(132);
-    for (float x = 10; x < 330; x += 20)
+    for (double x = 10; x < 330; x += 20)
     {
         polygon.insert(polygon.end(), {{x - 2, 0, 0}, {x - 2, 100 - gap, 0},
                                        {x + 2, 100 - gap, 0}, {x + 2, 0, 0}});
     }
     polygon.insert(polygon.end(), {{330, 0, 0}, {330, 100, 0}});
-    for (float x = 320; x > 0; x -= 20)
+    for (double x = 320; x > 0; x -= 20)
         polygon.insert(polygon.end(), {{x + 2, 100, 0}, {x + 2, gap, 0}, {x - 2, gap, 0}, {x - 2, 100, 0}});
 
-    polygon.emplace_back(0.f, 100.f, 0.f);
+    polygon.emplace_back(0.0, 100.0, 0.0);
     return polygon;
 }
 
@@ -155,17 +155,17 @@ static Polygon diamondChain(size_t count)
     polygon.reserve(6 * count + 5);
     for (size_t i = 0; i < count; ++i)
     {
-        const float x = 3 + 6 * static_cast<float>(i);
+        const double x = 3 + 6 * static_cast<double>(i);
         polygon.insert(polygon.end(), {{x - 2, 5, 0}, {x, 9, 0}, {x + 2, 5, 0}});
     }
     for (size_t i = count; i > 0; --i)
     {
-        const float x = 6 * static_cast<float>(i) - 3;
+        const double x = 6 * static_cast<double>(i) - 3;
         polygon.insert(polygon.end(), {{x, 1, 0}, {x - 2, 5, 0}});
         if (i > 1)
-            polygon.emplace_back(x - 4, 5.f, 0.f);
+            polygon.emplace_back(x - 4, 5.0, 0.0);
     }
-    const float width = 6 * static_cast<float>(count);
+    const double width = 6 * static_cast<double>(count);
     polygon.insert(polygon.end(), {{0, 5, 0}, {2, 0, 0}, {width, 0, 0}, {width, 10, 0}, {2, 10, 0}});
     return polygon;
 }
@@ -253,7 +253,7 @@ static void checkRadialContours()
 static void checkKochSnowflake()
 {
     // Starting at 3^5 keeps the coordinates integral through five subdivisions.
-    constexpr float side = 243;
+    constexpr double side = 243;
     Polygon polygon{{side, 0, 0}, {0, side, 0}, {0, 0, side}};
     double area = side * side / 2;
     double tipArea = area;
@@ -289,24 +289,24 @@ static void checkKochSnowflake()
 static void checkHilbertStrip()
 {
     Polygon curve{{0, 0, 0}};
-    for (float size = 1; size < 32; size *= 2)
+    for (double size = 1; size < 32; size *= 2)
     {
         // Turn the first and last quadrants so consecutive points stay one unit apart.
         Polygon next;
         next.reserve(4 * curve.size());
         for (const auto& p : curve)
-            next.emplace_back(p.y, p.x, 0.f);
+            next.emplace_back(p.y, p.x, 0.0);
         for (const auto& p : curve)
-            next.emplace_back(p.x, p.y + size, 0.f);
+            next.emplace_back(p.x, p.y + size, 0.0);
         for (const auto& p : curve)
-            next.emplace_back(p.x + size, p.y + size, 0.f);
+            next.emplace_back(p.x + size, p.y + size, 0.0);
         for (const auto& p : curve)
-            next.emplace_back(2 * size - 1 - p.y, size - 1 - p.x, 0.f);
+            next.emplace_back(2 * size - 1 - p.y, size - 1 - p.x, 0.0);
         curve.swap(next);
     }
 
     // Follow the right edge out and back. Only bends and endpoints need vertices.
-    constexpr float halfWidth = 0.375f;
+    constexpr double halfWidth = 0.375;
     Polygon polygon;
     polygon.reserve(2 * curve.size());
     for (int side = 0; side < 2; ++side)
@@ -315,12 +315,12 @@ static void checkHilbertStrip()
         {
             const auto& prev = curve[i == 0 ? i : i - 1];
             const auto& next = curve[i + 1 == curve.size() ? i : i + 1];
-            const float dx = next.x - prev.x;
-            const float dy = next.y - prev.y;
+            const double dx = next.x - prev.x;
+            const double dy = next.y - prev.y;
             if (std::abs(dx) == 2 || std::abs(dy) == 2)
                 continue;
 
-            polygon.emplace_back(curve[i].x + halfWidth * dy, curve[i].y - halfWidth * dx, 0.f);
+            polygon.emplace_back(curve[i].x + halfWidth * dy, curve[i].y - halfWidth * dx, 0.0);
         }
         std::reverse(curve.begin(), curve.end());
     }
@@ -383,12 +383,40 @@ int main(int argc, char* argv[])
     {
         require(triangulate::distance(Point{}, Point{3, 4, 0}) == 5, "Distance");
     });
+    test("Double precision at large coordinates", []
+    {
+        static_assert(std::is_same_v<decltype(Point::x), double>);
+        constexpr double delta = 1.0 / 1024;
+        const Point p{1000000, 1000000, 0};
+        const Point q{1000000 + delta, 1000000, 0};
+        if (triangulate::distance2(p, q) != delta * delta)
+            throw runtime_error("Lost a small edge far from the origin");
+
+        constexpr double scale = 1.0 + 1.0 / 33554432;
+        const auto scaled = triangulate::multiply(Point{1, 0, 0}, scale);
+        if (scaled.x != scale || triangulate::divide(scaled, scale).x != 1.0)
+            throw runtime_error("Rounded a scale factor to float");
+    });
+
+    test("Custom single precision coordinates", []
+    {
+        struct Position32
+        {
+            float x, y, z;
+        };
+
+        const Position32 p{4096, 1, 0};
+        if (triangulate::distance2(p, Position32{}) != 16777217.0 ||
+            !triangulate::equal(p, triangulate::divide(p, 1.0)))
+            throw runtime_error("Incorrect result for custom coordinates");
+    });
+
     test("Length and distance preserve coordinate precision", []
     {
-        static_assert(std::is_same_v<decltype(triangulate::magnitude(Point{})), float>);
-        static_assert(std::is_same_v<decltype(triangulate::magnitude2(Point{})), float>);
-        static_assert(std::is_same_v<decltype(triangulate::distance(Point{}, Point{})), float>);
-        static_assert(std::is_same_v<decltype(triangulate::distance2(Point{}, Point{})), float>);
+        static_assert(std::is_same_v<decltype(triangulate::magnitude(Point{})), double>);
+        static_assert(std::is_same_v<decltype(triangulate::magnitude2(Point{})), double>);
+        static_assert(std::is_same_v<decltype(triangulate::distance(Point{}, Point{})), double>);
+        static_assert(std::is_same_v<decltype(triangulate::distance2(Point{}, Point{})), double>);
 
         const Position p{4096, 1, 0}, origin{0, 0, 0};
         // The squared length is the first positive integer that float cannot represent exactly.
@@ -398,6 +426,13 @@ int main(int argc, char* argv[])
         require(triangulate::magnitude(p) == std::sqrt(squared), "Length");
         require(triangulate::distance(p, origin) == std::sqrt(squared), "Distance");
     });
+    test("Squared triangle area beyond the float range", []
+    {
+        constexpr double side = 1e12;
+        const auto squared = triangulate::triangleAreaSquared(Point{}, Point{side, 0, 0}, Point{0, side, 0});
+        const double area = side * side / 2.0;
+        require(squared == area * area, "Squared triangle area rounded to float");
+    });
     test("Large vector normalization", []
     {
         const auto unit = triangulate::normalize(Position{0, 0, 1e100});
@@ -405,10 +440,10 @@ int main(int argc, char* argv[])
     });
     test("Distance tolerance along short and long edges", []
     {
-        for (float length : {0.001f, 10000.f})
+        for (double length : {0.001, 10000.0})
         {
             const Point edge{length, 0, 0}, normal{0, 0, 1};
-            for (float offset : {-2.f, -0.5f, 0.f, 0.5f, 2.f})
+            for (double offset : {-2.0, -0.5, 0.0, 0.5, 2.0})
             {
                 const Point point{0, offset * triangulate::epsilon, 0};
                 const auto direction = triangulate::turn(Point{}, edge, normal, point);
@@ -420,21 +455,21 @@ int main(int argc, char* argv[])
                     require(direction == TurnDirection::NoTurn, "On line");
             }
 
-            constexpr float e = triangulate::epsilon;
-            const Point above{0, 0.5f * e, 0}, below{0, -0.5f * e, 0};
+            constexpr double e = triangulate::epsilon;
+            const Point above{0, 0.5 * e, 0}, below{0, -0.5 * e, 0};
             require(triangulate::turn(Point{}, edge, normal, above, 0.f) == TurnDirection::Left, "Strict left");
             require(triangulate::turn(Point{}, edge, normal, below, 0.f) == TurnDirection::Right, "Strict right");
             require(triangulate::turn(Point{}, edge, normal, edge, 0.f) == TurnDirection::NoTurn, "Strict on line");
 
-            const auto narrow = triangulate::turn(Point{}, edge, normal, above, 0.25f * e);
-            const auto wide = triangulate::turn(Point{}, edge, normal, Point{0, 2.f * e, 0}, 4.f * e);
+            const auto narrow = triangulate::turn(Point{}, edge, normal, above, 0.25 * e);
+            const auto wide = triangulate::turn(Point{}, edge, normal, Point{0, 2.0 * e, 0}, 4.0 * e);
             require(narrow == TurnDirection::Left, "Reduced tolerance");
             require(wide == TurnDirection::NoTurn, "Increased tolerance");
         }
 
         // Squaring this offset would round it to zero.
         const Position origin{0, 0, 0}, edge{1, 0, 0}, normal{0, 0, 1};
-        const auto side = triangulate::turn(origin, edge, normal, Position{0, 1e-200, 0}, 0.f);
+        const auto side = triangulate::turn(origin, edge, normal, Position{0, 1e-200, 0}, 0.0);
         require(side == TurnDirection::Left, "Zero tolerance lost the sign of a small double precision offset");
     });
     test("Triangle boundary", []
@@ -447,7 +482,7 @@ int main(int argc, char* argv[])
         require(!triangulate::pointInsideOrEdgeTriangle(a, b, c, Point{3, 0, 0}, edge) && !edge, "Extension");
         require(!triangulate::pointInsideOrEdgeTriangle(a, b, a, c, edge), "Degenerate triangle");
     });
-    test("Nearly parallel float vectors", []
+    test("Nearly parallel vectors", []
     {
         const auto area = triangulate::cross(Point{32768, 32767, 0}, Point{32769, 32768, 0});
         require(area.z == 1, "Cross product lost the unit difference");
@@ -515,13 +550,13 @@ int main(int argc, char* argv[])
     }
     test("Orthogonal direction near the Z axis", []
     {
-        const Point normal{1e-7f, 2e-7f, 1};
+        const Point normal{1e-7, 2e-7, 1};
         const auto v = triangulate::orthogonal(normal);
         require(triangulate::dot(v, v) > 0.99 && triangulate::dot(normal, v) == 0, "Orthogonal direction");
     });
     test("Tiny triangle with an interior point", []
     {
-        const float s = 8 * triangulate::epsilon;
+        const double s = 8 * triangulate::epsilon;
         bool edge = false;
         require(triangulate::pointInsideOrEdgeTriangle(Point{}, Point{4 * s, 0, 0}, Point{0, 4 * s, 0},
                                                        Point{s, s, 0}, edge) && !edge, "Lost interior");
@@ -602,7 +637,7 @@ int main(int argc, char* argv[])
     });
     test("Maze with 32 alternating walls and 1/1024 gaps", []
     {
-        constexpr float gap = 1.f / 1024;
+        constexpr double gap = 1.0 / 1024;
         const auto polygon = maze(gap);
         checkMesh(polygon, 130, 33000 - 32 * 4 * (100 - gap));
     });
@@ -646,13 +681,13 @@ int main(int argc, char* argv[])
         const Polygon plate{{-100, -100, 0}, {100, -100, 0}, {100, 100, 0}, {-100, 100, 0}};
         vector<Polygon> holes{{{-1, -1, 0}, {-1, 1, 0}, {1, 1, 0}, {1, -1, 0}}};
         holes.reserve(49);
-        constexpr float gap = 1.f / 32;
-        constexpr float g = gap / 2;
+        constexpr double gap = 1.0 / 32;
+        constexpr double g = gap / 2;
         double area = 40000 - 4;
         for (size_t i = 0; i < 48; ++i)
         {
-            const float r = 3 + 2 * static_cast<float>(i);
-            const float s = r - 1;
+            const double r = 3 + 2 * static_cast<double>(i);
+            const double s = r - 1;
             Polygon slot{{r, -g, 0}, {r, -r, 0}, {-r, -r, 0}, {-r, r, 0}, {r, r, 0}, {r, g, 0},
                          {s, g, 0}, {s, s, 0}, {-s, s, 0}, {-s, -s, 0}, {s, -s, 0}, {s, -g, 0}};
             if (i % 2 == 1)
@@ -668,16 +703,16 @@ int main(int argc, char* argv[])
     test("Closely spaced bores using Unify points directly", []
     {
         using Contour = vector<unify::Point>;
-        constexpr float pitch = 10.125f;
-        constexpr float width = 6 * pitch;
+        constexpr double pitch = 10.125;
+        constexpr double width = 6 * pitch;
         const Contour plate{{0, 0, 0}, {width, 0, 0}, {width, width, 0}, {0, width, 0}};
         const Contour bore{{5, 0, 0}, {4, -3, 0}, {3, -4, 0}, {0, -5, 0}, {-3, -4, 0}, {-4, -3, 0},
                            {-5, 0, 0}, {-4, 3, 0}, {-3, 4, 0}, {0, 5, 0}, {3, 4, 0}, {4, 3, 0}};
         vector<Contour> holes;
         holes.reserve(36);
-        for (float x = pitch / 2; x < width; x += pitch)
+        for (double x = pitch / 2; x < width; x += pitch)
         {
-            for (float y = pitch / 2; y < width; y += pitch)
+            for (double y = pitch / 2; y < width; y += pitch)
             {
                 auto& hole = holes.emplace_back(bore);
                 for (auto& p : hole)
@@ -699,7 +734,7 @@ int main(int argc, char* argv[])
     {
         const auto faces = readFaces(testDir / "../../Unify3DPolygon/test/plate.obj");
         const vector<Polygon> holes(faces.begin() + 1, faces.end());
-        checkMesh(unify::unify(faces.front(), holes), 525, -650464.71341045);
+        checkMesh(unify::unify(faces.front(), holes), 525, -650464.713919);
     });
 #else
     std::cout << "SKIP  Unify3DPolygon integration tests (add the parent directory to the include path)\n";
