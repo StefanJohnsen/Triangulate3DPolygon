@@ -1089,14 +1089,19 @@ namespace triangulate
 
     //-------------------------------------------------------------------------------------------------------
 
-	template <typename T = Point>
-	struct Triangle
-	{
-		Triangle(const T& p0, const T& p1, const T& p2) : p0(p0), p1(p1), p2(p2) {}
-		Triangle(const Triangle& t) : p0(t.p0), p1(t.p1), p2(t.p2) {}
+    template <typename T = Point>
+    struct Triangle
+    {
+        Triangle(const T& p0, const T& p1, const T& p2) : p0(p0), p1(p1), p2(p2)
+        {
+        }
 
-		T p0, p1, p2;
-	};
+        Triangle(const Triangle& t) : p0(t.p0), p1(t.p1), p2(t.p2)
+        {
+        }
+
+        T p0, p1, p2;
+    };
 
     template <typename T = Point>
     double triangleAreaSquared(const T& a, const T& b, const T& c)
@@ -1109,7 +1114,7 @@ namespace triangulate
     // Positive area follows the clockwise convention of normalPolygon.
     inline double signedArea(const Vector& a, const Vector& b, const Vector& c, const Vector& normal)
     {
-        return triangulate::dot(triangulate::cross(c - a, b - a), normal) / 2;
+        return triangulate::dot(triangulate::triangleAreaVector(a, c, b), normal) / 2;
     }
 
     template <typename T = Point>
@@ -1148,27 +1153,38 @@ namespace triangulate
         edge = false;
 
         const Vector first(a), second(b), third(c), point(p);
-        const auto ab = second - first;
-        const auto area = triangulate::cross(third - first, ab);
+
+        const auto area = triangulate::triangleAreaVector(first, third, second);
+
         if (triangulate::dot(area, area) <= epsilon2 * epsilon2)
             return false;
 
         // With the clockwise normal, the interior is on the right of all three sides.
         const auto normal = triangulate::normalize(area);
-        const auto sideAB = triangulate::turn(first, ab, normal, point);
+
+        const auto sideAB = triangulate::turnOnLine(first, second, normal, point);
+
         if (sideAB == TurnDirection::Left)
             return false;
 
-        const auto sideBC = triangulate::turn(second, third - second, normal, point);
+        const auto sideBC = triangulate::turnOnLine(second, third, normal, point);
+
         if (sideBC == TurnDirection::Left)
             return false;
 
-        const auto sideCA = triangulate::turn(third, first - third, normal, point);
+        const auto sideCA = triangulate::turnOnLine(third, first, normal, point);
+
         if (sideCA == TurnDirection::Left)
             return false;
 
-        edge = sideAB == TurnDirection::NoTurn || sideBC == TurnDirection::NoTurn || sideCA == TurnDirection::NoTurn;
-        return true;
+        if (sideAB != TurnDirection::NoTurn && sideBC != TurnDirection::NoTurn && sideCA != TurnDirection::NoTurn)
+            return true;
+
+        // Near an acute corner both supporting lines can extend far beyond the triangle.
+        edge = (sideAB == TurnDirection::NoTurn && triangulate::pointOnLine(point, first, second)) ||
+               (sideBC == TurnDirection::NoTurn && triangulate::pointOnLine(point, second, third)) ||
+               (sideCA == TurnDirection::NoTurn && triangulate::pointOnLine(point, third, first));
+        return edge;
     }
 
     template <typename T = Point>
@@ -1196,20 +1212,34 @@ namespace triangulate
         const auto& next = polygon[triangulate::nextIndex(n, i)];
 
         const Vector a(prev), b(item), c(next), direction(normal);
-        if (triangulate::signedArea(a, b, c, direction) <= 0)
+
+        if (triangulate::turnOnLine(a, b, direction, c, 0.0) != TurnDirection::Right)
             return false;
+
+        // A point outside the triangle's bounds cannot block the ear of a planar polygon.
+        const double minX = (std::min)({a.x, b.x, c.x}) - epsilon;
+        const double minY = (std::min)({a.y, b.y, c.y}) - epsilon;
+        const double minZ = (std::min)({a.z, b.z, c.z}) - epsilon;
+
+        const double maxX = (std::max)({a.x, b.x, c.x}) + epsilon;
+        const double maxY = (std::max)({a.y, b.y, c.y}) + epsilon;
+        const double maxZ = (std::max)({a.z, b.z, c.z}) + epsilon;
 
         for (const auto& p : polygon)
         {
+            if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY || p.z < minZ || p.z > maxZ)
+                continue;
+
             // The two ends of a bridge occur more than once in the unified contour.
             if (triangulate::equal(p, prev) || triangulate::equal(p, item) || triangulate::equal(p, next))
                 continue;
 
             // A vertex on the diagonal blocks the ear, even in a very thin triangle.
             const Vector point(p);
-            if (triangulate::signedArea(c, a, point, direction) >= 0 &&
-                triangulate::signedArea(a, b, point, direction) >= 0 &&
-                triangulate::signedArea(b, c, point, direction) >= 0)
+
+            if (triangulate::turnOnLine(c, a, direction, point, 0.0) != TurnDirection::Left &&
+                triangulate::turnOnLine(a, b, direction, point, 0.0) != TurnDirection::Left &&
+                triangulate::turnOnLine(b, c, direction, point, 0.0) != TurnDirection::Left)
                 return false;
         }
 
@@ -1259,7 +1289,8 @@ namespace triangulate
             const Vector next(polygon[triangulate::nextIndex(n, i)]);
 
             const auto u = item - prev;
-            if (triangulate::turn(prev, u, Vector(normal), next) == TurnDirection::NoTurn &&
+
+            if (triangulate::turnOnLine(prev, item, Vector(normal), next) == TurnDirection::NoTurn &&
                 triangulate::dot(u, next - item) < 0)
                 return static_cast<int>(i);
         }

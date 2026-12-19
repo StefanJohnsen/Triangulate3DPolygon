@@ -629,6 +629,68 @@ int main(int argc, char* argv[])
         }
     });
 
+    test("Signed area of a nearly flat triangle in a tilted plane", []
+    {
+        // The two products in each nonzero cross component differ by one.
+        constexpr double n = 134'217'728.0;
+        const Vector a{}, b{n, n + 1, n}, c{n + 1, n + 2, n + 1};
+        const auto normal = triangulate::normalize(Vector{-1, 0, 1});
+        const double expected = std::sqrt(0.5);
+
+        require(triangulate::equal(triangulate::signedArea(a, b, c, normal), expected, 1e-15), "Lost signed area");
+        require(triangulate::equal(triangulate::signedArea(a, c, b, normal), -expected, 1e-15), "Wrong area sign");
+    });
+
+    test("A vertex on the diagonal blocks an ear in a tilted plane", []
+    {
+        const auto normal = triangulate::normalize(Point{1, 1, -1});
+        Polygon face{{0, 0, 0}, {4, 0, 4}, {4, 4, 8}, {2, 2, 4}};
+        require(!triangulate::isEar(1, face, normal), "Ignored a vertex on the diagonal");
+
+        // The bounds may reject distant vertices. Only the sign decides which side of the diagonal is inside.
+        constexpr double step = 1.0 / 4194304;
+        face.back() = {2, 2 - step, 4 - step};
+        require(!triangulate::isEar(1, face, normal), "Ignored a vertex just inside the ear");
+
+        face.back() = {2, 2 + step, 4 + step};
+        require(triangulate::isEar(1, face, normal), "A vertex just outside the ear blocked it");
+
+        face.back() = {-5, 6, 1};
+        require(triangulate::isEar(1, face, normal), "A distant vertex blocked the ear");
+    });
+
+    test("A concave corner whose two cross products round to the same double", []
+    {
+        constexpr double step = 1024.0;
+        constexpr double x = 134'217'728.0 * step;
+        const Polygon polygon{{0, 0, 0}, {x, x + step, 0}, {x + step, x + 2 * step, 0}, {0, x + 2 * step, 0}};
+
+        // The notch removes a triangle with twice its area equal to step squared.
+        const double area = ((x + step) * (x + 2 * step) - step * step) / 2;
+        checkStarts(polygon, area);
+    });
+
+    test("A point beyond an acute corner is outside the triangle", []
+    {
+        const Point a{}, b{100, 0, 0}, c{100, 1e-5, 0};
+        bool edge = false;
+
+        require(!triangulate::pointInsideOrEdgeTriangle(a, b, c, Point{-5, 0, 0}, edge) && !edge, "Past the tip");
+        require(triangulate::pointInsideOrEdgeTriangle(a, b, c, a, edge) && edge, "The tip");
+        require(triangulate::pointInsideOrEdgeTriangle(a, b, c, Point{90, 4e-6, 0}, edge) && !edge, "Interior");
+    });
+
+    test("Preserve the vertices of a triangle with nearly equal products", []
+    {
+        constexpr double step = 1024.0;
+        constexpr double x = 134'217'728.0 * step;
+        const Point a{}, b{x, x + step, 0}, c{x + step, x + 2 * step, 0};
+        bool edge = false;
+
+        require(triangulate::pointInsideOrEdgeTriangle(a, b, c, a, edge) && edge, "Lost a vertex");
+        require(triangulate::pointInsideOrEdgeTriangle(c, b, a, a, edge) && edge, "Lost a reversed vertex");
+    });
+
     test("Small inclined face far from the origin", []
     {
         constexpr double a = 1'000'000.0;
@@ -710,6 +772,17 @@ int main(int argc, char* argv[])
         const double x = std::ldexp(1.0, 700);
         const double y = std::ldexp(1.0, -700);
         checkTriangleArea({{0, 0, 0}, {x, 0, 0}, {x / 2, y, 0}}, {0, 0, 1});
+    });
+
+    test("Triangulation distinguishes thin and collinear triangles", []
+    {
+        constexpr double x = 1e16;
+        const Polygon thin{{1, 0, 0}, {x, x, 0}, {2, 1, 0}};
+        const Polygon line{{0, 0, 0}, {1'000'000, 3'000'000, 0}, {0.03, 0.09, 0}};
+
+        require(triangulate::triangleAreaSquared(thin[0], thin[1], thin[2]) == 0.25, "Lost triangle area");
+        require(triangulate::triangulate(thin).size() == 1, "Discarded a thin triangle");
+        require(triangulate::triangulate(line).empty(), "Triangulated a straight line");
     });
 
     test("Collinear points far from the origin", []
