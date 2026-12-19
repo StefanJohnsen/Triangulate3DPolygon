@@ -62,7 +62,7 @@ struct Point
 
 ### How it works
 
-The routine removes consecutive duplicates and a repeated closing point. It compares each coordinate with a tolerance of `1e-6f` by default. To change the tolerance, define `TRIANGULATE_EPSILON` before including the header.
+The routine removes consecutive duplicates and a repeated closing point. It compares each coordinate with a tolerance of `1e-6` by default. To change the tolerance, define `TRIANGULATE_EPSILON` before including the header.
 
 A simple polygon with `n` remaining vertices gives `n - 2` triangles. If fewer than three vertices remain or the routine cannot complete the triangulation, it returns an empty vector.
 
@@ -166,6 +166,16 @@ The largest contour below has **3,072 vertices**. Select an image to see the ful
 </p>
 
 The [default tests](test/README.md#run-the-tests) need only a C++17 compiler and the standard library. Add `--stress` to run the snowflake, Hilbert strip and spiral tests along with 10,000 radial polygons at five scales. [View results](test/README.md#results).
+
+## Orientation in 3D
+
+Use `turn(p, u, normal, q)` for a line through `p` with direction `u`. When you have both endpoints, use `turnOnLine(a, b, normal, q)` to keep the original coordinates available if rounding affects `b - a`.
+
+Both functions return `Left`, `Right` or `NoTurn`. With a unit normal and points in the same plane, the default tolerance is a perpendicular distance of `1e-6` in model units. Pass `0.0` as the last argument to test the sign alone.
+
+The fast calculation uses `double` and estimates roundoff in both the determinant and the distance limit. When roundoff could change the answer, the test recomputes the 3D determinant and, if needed, the distance comparison using floating-point expansions. This C++17 adaptation uses `std::fma` to recover product errors. Use finite coordinates, round-to-nearest arithmetic and no fast-math optimizations. Extreme differences in scale can still cause underflow.
+
+The expansion arithmetic is adapted from Jonathan Richard Shewchuk's public-domain [predicates.c](https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c). See his [original implementation notes](https://www.cs.cmu.edu/~quake/robust.html) and [Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates](https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf) (1997).
 
 ## References
 
