@@ -84,8 +84,10 @@ namespace triangulate
     {
         if (!triangulate::equal(p.x, q.x, eps))
             return false;
+
         if (!triangulate::equal(p.y, q.y, eps))
             return false;
+
         return triangulate::equal(p.z, q.z, eps);
     }
 
@@ -100,8 +102,10 @@ namespace triangulate
     {
         if (!triangulate::equal(p.x, 0.0, tolerance))
             return false;
+
         if (!triangulate::equal(p.y, 0.0, tolerance))
             return false;
+
         return triangulate::equal(p.z, 0.0, tolerance);
     }
 
@@ -117,6 +121,7 @@ namespace triangulate
         const double x = static_cast<double>(p.x) + q.x;
         const double y = static_cast<double>(p.y) + q.y;
         const double z = static_cast<double>(p.z) + q.z;
+
         return {static_cast<decltype(p.x)>(x), static_cast<decltype(p.y)>(y), static_cast<decltype(p.z)>(z)};
     }
 
@@ -126,6 +131,7 @@ namespace triangulate
         const double x = static_cast<double>(p.x) - q.x;
         const double y = static_cast<double>(p.y) - q.y;
         const double z = static_cast<double>(p.z) - q.z;
+
         return {static_cast<decltype(p.x)>(x), static_cast<decltype(p.y)>(y), static_cast<decltype(p.z)>(z)};
     }
 
@@ -164,6 +170,7 @@ namespace triangulate
         const double x = static_cast<double>(p.x) - q.x;
         const double y = static_cast<double>(p.y) - q.y;
         const double z = static_cast<double>(p.z) - q.z;
+
         return triangulate::magnitude2(x, y, z);
     }
 
@@ -253,7 +260,8 @@ namespace triangulate
 	{
 		const auto n = polygon.size();
 
-		if (n < 2) return 0;
+        if (n < 2)
+            return 0;
 
 		return triangulate::equal(polygon.front(), polygon.back()) ? n - 1 : n;
 	}
@@ -350,11 +358,13 @@ namespace triangulate
 
         const auto& origin = polygon.front();
         Point item{};
+
         double ax = 0.0, ay = 0.0, az = 0.0;
 
         for (size_t i = 0; i < n; ++i)
         {
             const auto& p = polygon[triangulate::nextIndex(n, i)];
+
             const Point next{static_cast<double>(p.x) - static_cast<double>(origin.x),
                              static_cast<double>(p.y) - static_cast<double>(origin.y),
                              static_cast<double>(p.z) - static_cast<double>(origin.z)};
@@ -431,11 +441,18 @@ namespace triangulate
     // Convert before subtraction to preserve small offsets along long edges.
     struct Vector
     {
-        Vector() : x(0.0), y(0.0), z(0.0) {}
-        Vector(double x, double y, double z) : x(x), y(y), z(z) {}
+        Vector() : x(0.0), y(0.0), z(0.0)
+        {
+        }
+
+        Vector(double x, double y, double z) : x(x), y(y), z(z)
+        {
+        }
 
         template <typename T>
-        explicit Vector(const T& p) : x(p.x), y(p.y), z(p.z) {}
+        explicit Vector(const T& p) : x(p.x), y(p.y), z(p.z)
+        {
+        }
 
         Vector operator-(const Vector& other) const
         {
@@ -463,16 +480,20 @@ namespace triangulate
     bool convex(const std::vector<T>& polygon, const T& normal)
     {
         const auto n = triangulate::sizePolygon(polygon);
+
         if (n < 3)
             return false;
 
         double direction = 0;
+
         for (size_t i = 0; i < n; ++i)
         {
             const Vector prev(polygon[i == 0 ? n - 1 : i - 1]);
             const Vector item(polygon[i]);
             const Vector next(polygon[triangulate::nextIndex(n, i)]);
+
             const auto side = triangulate::signedArea(prev, item, next, Vector(normal));
+
             if (side == 0)
                 continue;
 
@@ -481,6 +502,7 @@ namespace triangulate
 
             direction = side;
         }
+
         return direction != 0;
     }
 
@@ -488,6 +510,7 @@ namespace triangulate
     bool pointInsideOrEdgeTriangle(const T& a, const T& b, const T& c, const T& p, bool& edge)
     {
         edge = false;
+
         const Vector first(a), second(b), third(c), point(p);
         const auto ab = second - first;
         const auto area = triangulate::cross(third - first, ab);
@@ -519,6 +542,7 @@ namespace triangulate
         {
             return triangulate::equal(a, b);
         });
+
         polygon.erase(end, polygon.end());
     }
 
@@ -526,6 +550,7 @@ namespace triangulate
     bool isEar(const size_t index, const std::vector<T>& polygon, const T& normal)
     {
         const auto n = triangulate::sizePolygon(polygon);
+
         if (n < 3)
             return false;
 
@@ -533,6 +558,7 @@ namespace triangulate
         const auto& prev = polygon[i == 0 ? n - 1 : i - 1];
         const auto& item = polygon[i];
         const auto& next = polygon[triangulate::nextIndex(n, i)];
+
         const Vector a(prev), b(item), c(next), direction(normal);
         if (triangulate::signedArea(a, b, c, direction) <= 0)
             return false;
@@ -550,6 +576,7 @@ namespace triangulate
                 triangulate::signedArea(b, c, point, direction) >= 0)
                 return false;
         }
+
         return true;
     }
 
@@ -557,22 +584,27 @@ namespace triangulate
     int getBiggestEar(const std::vector<T>& polygon, const T& normal)
     {
         const auto n = triangulate::sizePolygon(polygon);
+
         if (n < 3 || n - 1 > static_cast<size_t>((std::numeric_limits<int>::max)()))
             return -1;
 
         int index = -1;
         double maxArea = 0;
+
         for (size_t i = 0; i < n; ++i)
         {
             const auto& prev = polygon[i == 0 ? n - 1 : i - 1];
             const auto& next = polygon[triangulate::nextIndex(n, i)];
+
             const auto area = triangulate::signedArea(Vector(prev), Vector(polygon[i]), Vector(next), Vector(normal));
+
             if (area > maxArea && triangulate::isEar(i, polygon, normal))
             {
                 index = static_cast<int>(i);
                 maxArea = area;
             }
         }
+
         return index;
     }
 
@@ -580,6 +612,7 @@ namespace triangulate
     int getOverlappingEar(const std::vector<T>& polygon, const T& normal)
     {
         const auto n = triangulate::sizePolygon(polygon);
+
         if (n < 3 || n - 1 > static_cast<size_t>((std::numeric_limits<int>::max)()))
             return -1;
 
@@ -588,11 +621,13 @@ namespace triangulate
             const Vector prev(polygon[i == 0 ? n - 1 : i - 1]);
             const Vector item(polygon[i]);
             const Vector next(polygon[triangulate::nextIndex(n, i)]);
+
             const auto u = item - prev;
             if (triangulate::turn(prev, u, Vector(normal), next) == TurnDirection::NoTurn &&
                 triangulate::dot(u, next - item) < 0)
                 return static_cast<int>(i);
         }
+
         return -1;
     }
 
@@ -600,18 +635,22 @@ namespace triangulate
     std::vector<T> fanTriangulation(std::vector<P>& polygon)
     {
         const auto n = triangulate::sizePolygon(polygon);
+
         if (n < 3)
             return {};
 
         std::vector<T> triangles;
         triangles.reserve(n - 2);
+
         for (size_t i = 1; i + 1 < n; ++i)
         {
             // A flat fan triangle needs a different diagonal to retain the boundary vertex.
             if (triangulate::triangleAreaSquared(polygon[0], polygon[i], polygon[i + 1]) == 0)
                 return {};
+
             triangles.emplace_back(polygon[0], polygon[i], polygon[i + 1]);
         }
+
         return triangles;
     }
 
@@ -619,19 +658,23 @@ namespace triangulate
     std::vector<T> cutTriangulation(std::vector<P>& polygon, const P& normal)
     {
         triangulate::makeOpenPolygon(polygon);
+
         if (polygon.size() < 3)
             return {};
 
         std::vector<T> triangles;
         triangles.reserve(polygon.size() - 2);
+
         triangulate::makeClockwiseOrientation(polygon, normal);
 
         while (polygon.size() >= 3)
         {
             const int index = triangulate::getBiggestEar(polygon, normal);
+
             if (index < 0)
             {
                 const int overlap = triangulate::getOverlappingEar(polygon, normal);
+
                 if (overlap < 0)
                     return {};
 
@@ -644,9 +687,11 @@ namespace triangulate
 
             const auto n = polygon.size();
             const auto i = static_cast<size_t>(index);
+
             triangles.emplace_back(polygon[i == 0 ? n - 1 : i - 1], polygon[i], polygon[triangulate::nextIndex(n, i)]);
             polygon.erase(polygon.begin() + index);
         }
+
         return triangles;
     }
 
@@ -656,15 +701,19 @@ namespace triangulate
         std::vector<P> copy(polygon);
         triangulate::removeConsecutiveEqualItems(copy);
         triangulate::makeOpenPolygon(copy);
+
         if (copy.size() < 3)
             return {};
+
         if (copy.size() == 3)
             return triangulate::fanTriangulation<P, T>(copy);
 
         const auto normal = triangulate::normalPolygon(copy);
+
         if (triangulate::convex(copy, normal))
         {
             auto triangles = triangulate::fanTriangulation<P, T>(copy);
+
             if (!triangles.empty())
                 return triangles;
         }
