@@ -585,6 +585,25 @@ int main(int argc, char* argv[])
             throw runtime_error("Lost the normal of a large square");
     });
 
+    test("Centroid tolerance is independent of normal length", []
+    {
+        constexpr double e = triangulate::epsilon;
+        const Polygon face{{0, 0, 1}, {4 * e, 0, 1}, {0, 2 * e, 1}};
+        const Polygon thin{{0, 0, 1}, {4 * e, 0, 1}, {0, e / 8, 1}};
+        const Point expected{4 * e / 3, 2 * e / 3, 1};
+
+        for (const double z : {1.0, -1e-200, 1e200})
+        {
+            const Point normal{0, 0, z};
+
+            if (!triangulate::equal(triangulate::centroidPolygon(face, normal), expected, e * 0.01))
+                throw runtime_error("Scaling the normal erased a valid centroid");
+
+            if (!triangulate::zero(triangulate::centroidPolygon(thin, normal), 0.0))
+                throw runtime_error("Scaling the normal changed the area threshold");
+        }
+    });
+
     test("Distance to a long segment is independent of the starting endpoint", []
     {
         const Point a{-1e16, -1e16, 0}, b{};
@@ -595,6 +614,19 @@ int main(int argc, char* argv[])
 
         if (triangulate::pointOnLine(off, a, b) || triangulate::pointOnLine(off, b, a))
             throw runtime_error("Accepted a point too far from a long segment");
+    });
+
+    test("Perpendicular distance at a diagonal sector boundary", []
+    {
+        const Point p{}, u{1, 1, 0}, v{-1, 1, 0}, normal{0, 0, 1};
+        constexpr double e = triangulate::epsilon;
+
+        // These points are both inside the coordinate box. Only the first is within epsilon of the ray.
+        if (!triangulate::pointInSector(p, u, v, {0.5 * e, -0.5 * e, 0}, normal) ||
+            triangulate::pointInSector(p, u, v, {0.9 * e, -0.9 * e, 0}, normal))
+        {
+            throw runtime_error("The vertex shortcut changed the perpendicular distance limit");
+        }
     });
 
     test("Small inclined face far from the origin", []
@@ -688,6 +720,104 @@ int main(int argc, char* argv[])
 
         if (!triangulate::equal(triangulate::normalPolygon(line), Point{0, 0, 1}))
             throw runtime_error("Expected the default normal for collinear points");
+    });
+
+    test("Closest vertex with nearly equal squared distances", []
+    {
+        const Vector normal{0, 0, 1};
+
+        const vector<Vector> left{{0, 0, 0}, {-1, 0, 0}, {-1, -1, 0}, {0, -1, 0}};
+        const vector<Vector> right{{4096, 1, 0}, {4096, 0, 0}, {4097, 0, 0}, {4097, 1, 0}};
+
+        if (triangulate::getClosestVertex(right, left.front(), normal) != 1)
+            throw runtime_error("Expected the vertex at distance 4096");
+
+        const auto [i, j] = triangulate::getClosestVertex(right, left, normal);
+
+        if (i != 1 || j != 0)
+            throw runtime_error("Expected the shortest connection between the rectangles");
+    });
+
+    test("Convex and reflex sectors with short and long edges", []
+    {
+        const Point p{0, 0, 0};
+        const Point normal{0, 0, 1};
+
+        constexpr double within = 0.5 * triangulate::epsilon;
+        constexpr double beyond = 2.0 * triangulate::epsilon;
+
+        for (const double length : {0.001, 1000.0})
+        {
+            const Point u{length, 0, 0};
+            const Point v{0, length, 0};
+
+            if (!triangulate::pointInSector(p, u, v, p, normal) || !triangulate::pointInSector(p, u, v, u, normal) ||
+                !triangulate::pointInSector(p, u, v, v, normal))
+            {
+                throw runtime_error("Sector excluded its vertex or boundary");
+            }
+
+            if (!triangulate::pointInSector(p, u, v, {1, -within, 0}, normal) ||
+                triangulate::pointInSector(p, u, v, {-beyond, 1, 0}, normal))
+            {
+                throw runtime_error("Incorrect 90 degree sector for edge length " + to_string(length));
+            }
+
+            if (!triangulate::pointInSector(p, v, u, {within, 1, 0}, normal) ||
+                triangulate::pointInSector(p, v, u, {1, beyond, 0}, normal))
+            {
+                throw runtime_error("Incorrect 270 degree sector for edge length " + to_string(length));
+            }
+        }
+    });
+
+    test("Nearly coincident sector boundaries in a tilted plane", []
+    {
+        // Each nonzero cross component is the difference of two products that round to the same double.
+        constexpr double n = 134'217'728.0;
+        const Point p{5, 1, 5}, q{5, 11, 5};
+        const Point u{n, n + 1, n}, v{n + 1, n + 2, n + 1};
+        const auto normal = triangulate::normalize(Point{-1, 0, 1});
+        const auto reversed = triangulate::multiply(normal, -1.0);
+
+        if (!triangulate::pointInSector(p, u, v, q, normal) || triangulate::pointInSector(p, v, u, q, normal))
+            throw runtime_error("Lost the reflex sector when the cross product rounded to zero");
+
+        if (triangulate::pointInSector(p, u, v, q, reversed) || !triangulate::pointInSector(p, v, u, q, reversed))
+            throw runtime_error("Reversing the normal did not reverse the sector");
+    });
+
+    test("A narrow sector still uses distance tolerance at its boundaries", []
+    {
+        constexpr double eps = triangulate::epsilon;
+        const Point p{}, normal{0, 0, 1};
+        const Point u{1, 0, 0}, v{1, -0.25 * eps, 0};
+        const Point middle{16, -2 * eps, 0}, nearEdge{16, -0.5 * eps, 0};
+
+        if (!triangulate::pointInSector(p, u, v, {0, 1, 0}, normal))
+            throw runtime_error("Distance tolerance erased the reflex sector");
+
+        if (triangulate::pointInSector(p, u, v, middle, normal) || !triangulate::pointInSector(p, v, u, middle, normal))
+            throw runtime_error("Misclassified a point between the two rays");
+
+        if (!triangulate::pointInSector(p, u, v, nearEdge, normal) ||
+            !triangulate::pointInSector(p, v, u, nearEdge, normal))
+        {
+            throw runtime_error("Excluded a point within tolerance of the common boundary");
+        }
+    });
+
+    test("Sector direction across extreme scales", []
+    {
+        const Point p{}, q{0, 1, 0}, normal{0, 0, 1};
+
+        for (const double scale : {1e-200, 1e200})
+        {
+            const Point u{scale, scale, 0}, v{scale, 0.5 * scale, 0};
+
+            if (!triangulate::pointInSector(p, u, v, q, normal) || triangulate::pointInSector(p, v, u, q, normal))
+                throw runtime_error("Scaling the boundary vectors changed the sector");
+        }
     });
 
     test("Crossing near the end of a long segment", []
@@ -985,6 +1115,29 @@ int main(int argc, char* argv[])
 
         if (!triangulate::intersect(Point{}, u, offset, v, t1, t2) || t1 != 1.0 || t2 != 1.0)
             throw runtime_error("The directions have a nonzero determinant");
+    });
+
+    test("Concave centroid at large coordinates", []
+    {
+        // Scaling the L by 14 puts its centroid exactly at (19, 19, 0) before translation.
+        Polygon shape = {{0, 56, 0}, {14, 56, 0}, {14, 14, 0}, {56, 14, 0}, {56, 0, 0}, {0, 0, 0}};
+
+        const Point offset{1000000, 1000000, 0};
+
+        for (auto& p : shape)
+            p = triangulate::add(p, offset);
+
+        const Point expected{1000019, 1000019, 0};
+
+        const auto normal = triangulate::normalPolygon(shape);
+
+        for (size_t i = 0; i < shape.size(); ++i)
+        {
+            if (!triangulate::equal(triangulate::centroidPolygon(shape, normal), expected))
+                throw runtime_error("Incorrect centroid at start vertex " + to_string(i));
+
+            std::rotate(shape.begin(), shape.begin() + 1, shape.end());
+        }
     });
 
     test("Custom single precision coordinates", []

@@ -667,6 +667,21 @@ namespace triangulate
 
 	//-------------------------------------------------------------------------------------------------------
 
+    // Tests whether point q lies inside the sector at p that is swept from vector u to vector v
+    template <typename T = Point>
+    bool pointInSector(const T& p, const T& u, const T& v, const T& q, const T& normal)
+    {
+        const auto insideU = triangulate::turn(p, u, normal, q) != TurnDirection::Right;
+        const auto insideV = triangulate::turn(p, v, normal, q) != TurnDirection::Left;
+
+        if (insideU == insideV)
+            return insideU;
+
+        // Only a reflex sector includes a point that passes just one boundary test.
+        // Use the sign alone to distinguish a narrow sector from its complement.
+        return triangulate::turn(T{0.0, 0.0, 0.0}, u, normal, v, 0.0) == TurnDirection::Right;
+    }
+
     // Convert before subtraction to preserve small offsets along long edges.
     struct Vector
     {
@@ -950,6 +965,126 @@ namespace triangulate
         }
 
         return false;
+    }
+
+    // The area-weighted centroid of a planar polygon, from a triangle fan
+    template <typename P = Point>
+    P centroidPolygon(const std::vector<P>& polygon, const P& normal)
+    {
+        const auto n = polygon.size();
+
+        if (polygon.empty())
+            return {};
+
+        if (n < 3)
+        {
+            if (n == 1)
+                return polygon.front();
+
+            return triangulate::multiply(triangulate::add(polygon.front(), polygon.back()), 0.5);
+        }
+
+        // Accumulate offsets to preserve small details far from the origin.
+        const Vector origin(polygon[0]);
+        const auto direction = triangulate::normalize(Vector(normal));
+
+        auto u = Vector(polygon[1]) - origin;
+
+        auto twiceArea = 0.0;
+        Vector weightedSum{};
+
+        for (size_t i = 2; i < n; ++i)
+        {
+            const auto v = Vector(polygon[i]) - origin;
+            const auto weight = triangulate::dot(triangulate::cross(u, v), direction);
+
+            weightedSum.x += (u.x + v.x) * weight;
+            weightedSum.y += (u.y + v.y) * weight;
+            weightedSum.z += (u.z + v.z) * weight;
+            twiceArea += weight;
+
+            u = v;
+        }
+
+        // The unit normal keeps the doubled area in squared model units.
+        if (std::abs(twiceArea) <= epsilon2)
+            return {};
+
+        const auto invArea = 1.0 / (3.0 * twiceArea);
+
+        return {
+            static_cast<decltype(normal.x)>(origin.x + weightedSum.x * invArea),
+            static_cast<decltype(normal.y)>(origin.y + weightedSum.y * invArea),
+            static_cast<decltype(normal.z)>(origin.z + weightedSum.z * invArea)
+        };
+    }
+
+    template <typename P = Point>
+    size_t getClosestVertex(const std::vector<P>& polygon, const P& p, const P& normal)
+    {
+        const auto n = polygon.size();
+
+        if (n < 2)
+            return invalidIndex;
+
+        auto nearestDistance2 = (std::numeric_limits<decltype(P::x)>::max)();
+        auto nearestVertex = invalidIndex;
+
+        for (size_t i = 0; i < n; ++i)
+        {
+            const P& q = polygon[i];
+
+            const auto d2 = triangulate::distance2(p, q);
+
+            if (d2 < nearestDistance2)
+            {
+                if (triangulate::lineIntersectPolygon(polygon, q, p, normal, true, false, false))
+                    continue;
+
+                nearestDistance2 = d2;
+                nearestVertex = i;
+            }
+        }
+
+        return nearestVertex;
+    }
+
+    template <typename P = Point>
+    std::pair<size_t, size_t> getClosestVertex(const std::vector<P>& polygonA, const std::vector<P>& polygonB,
+                                               const P& normal)
+    {
+        if (polygonA.empty() || polygonB.empty())
+            return {};
+
+        auto nearestDistance2 = (std::numeric_limits<decltype(P::x)>::max)();
+        auto nearestVertex = std::pair(invalidIndex, invalidIndex);
+
+        for (size_t i = 0; i < polygonA.size(); ++i)
+        {
+            const auto& q = polygonA[i];
+
+            const auto j = triangulate::getClosestVertex(polygonB, q, normal);
+
+            if (j == invalidIndex)
+                continue;
+
+            const auto& p = polygonB[j];
+
+            const auto d2 = triangulate::distance2(p, q);
+
+            if (d2 < nearestDistance2)
+            {
+                if (triangulate::lineIntersectPolygon(polygonA, q, p, normal, true, false, false))
+                    continue;
+
+                nearestDistance2 = d2;
+
+                nearestVertex.first = i;
+                nearestVertex.second = j;
+            }
+        }
+
+        return nearestVertex;
     }
 
     //-------------------------------------------------------------------------------------------------------
