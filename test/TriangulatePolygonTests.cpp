@@ -398,6 +398,45 @@ int main(int argc, char* argv[])
             throw runtime_error("Rounded a scale factor to float");
     });
 
+    test("Small inclined face far from the origin", []
+    {
+        constexpr double a = 1'000'000.0;
+        constexpr double step = 0.0001;
+        constexpr double b = a + step;
+        constexpr double c = a + 2 * step;
+        constexpr double d = a + 0.5 * step;
+        Polygon face{{a, a, a}, {b, b, a}, {c, c, b}, {d, d, b}};
+
+        // The YZ projection is a trapezoid. Use the actual widths after rounding at this offset.
+        const double width = b - a;
+        const double twiceArea = (width + (c - d)) * width;
+        for (int winding = 0; winding < 2; ++winding)
+        {
+            const double sign = winding == 0 ? 1.0 : -1.0;
+            const double area = sign * twiceArea;
+            const double component = sign * std::sqrt(0.5);
+            for (size_t i = 0; i < face.size(); ++i)
+            {
+                if (!triangulate::equal(triangulate::polygonAreaVector(face), Point{-area, area, 0}, twiceArea * 1e-12))
+                    throw runtime_error("Incorrect area vector at start vertex " + to_string(i));
+                if (!triangulate::equal(triangulate::normalPolygon(face), Point{-component, component, 0}, 1e-12))
+                    throw runtime_error("Incorrect normal at start vertex " + to_string(i));
+
+                std::rotate(face.begin(), face.begin() + 1, face.end());
+            }
+            std::reverse(face.begin(), face.end());
+        }
+    });
+
+    test("Collinear points far from the origin", []
+    {
+        constexpr double a = 1'000'000.0;
+        const Polygon line{{a, a, 0}, {a + 1, a + 1, 0}, {a + 0.125, a + 0.125, 0},
+                           {a + 0.00001, a + 0.00001, 0}};
+        if (!triangulate::equal(triangulate::normalPolygon(line), Point{0, 0, 1}))
+            throw runtime_error("Expected the default normal for collinear points");
+    });
+
     test("Custom single precision coordinates", []
     {
         struct Position32
