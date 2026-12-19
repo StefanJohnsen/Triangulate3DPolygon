@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">How much fits between two doubles?</title>
+<desc id="d">Each panel magnifies the interval between two consecutive doubles. The same tolerance is larger than one step on the left and far smaller on the right.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Near 6.6 × 10⁹</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Near 10¹²</text>
+<text x="280" y="91" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">One step to the next double</text>
+<polyline points="35,142 500,142" fill="none" stroke="#aac5de" stroke-width="2"/>
+<polyline points="73,142 454.4,142" fill="none" stroke="#55e2da" stroke-width="3"/>
+<polygon points="464,142 452,147.16 452,136.84" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<circle cx="60" cy="142" r="8" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="60,158 60,235" fill="none" stroke="#aac5de" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.7"/>
+<circle cx="476" cy="142" r="8" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="476,158 476,235" fill="none" stroke="#aac5de" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.7"/>
+<rect x="60" y="209" width="436.207616" height="15" rx="2" fill="#ffce72" opacity="1"/>
+<text x="280" y="187" text-anchor="middle" font-size="26" font-weight="600" fill="#55e2da">0.95ε</text>
+<text x="278.10380799999996" y="255" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">ε</text>
+<text x="280" y="307" text-anchor="middle" font-size="24" font-weight="600" fill="#eef8ff">A change of ε moves one step</text>
+<text x="840" y="91" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">One step to the next double</text>
+<polyline points="595,142 1080,142" fill="none" stroke="#aac5de" stroke-width="2"/>
+<polyline points="633,142 1034.4,142" fill="none" stroke="#55e2da" stroke-width="3"/>
+<polygon points="1044,142 1032,147.16 1032,136.84" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<circle cx="620" cy="142" r="8" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="620,158 620,235" fill="none" stroke="#aac5de" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.7"/>
+<circle cx="1056" cy="142" r="8" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="1056,158 1056,235" fill="none" stroke="#aac5de" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.7"/>
+<rect x="620" y="209" width="3.571712" height="15" rx="2" fill="#ffce72" opacity="1"/>
+<text x="840" y="187" text-anchor="middle" font-size="26" font-weight="600" fill="#55e2da">122.07ε</text>
+<text x="646.785856" y="255" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">ε</text>
+<text x="840" y="307" text-anchor="middle" font-size="24" font-weight="600" fill="#eef8ff">A change of ε is lost</text>
+</svg>

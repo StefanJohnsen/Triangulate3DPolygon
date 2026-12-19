@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polygon math in 3D</title>
+<style>
+    :root { color-scheme: dark; font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #edf6ff; background: #050e19; }
+    main { margin: auto; width: min(1200px, 94%); padding: 4vh 0; }
+    header, nav, footer { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+    header, footer { justify-content: space-between; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.8rem); margin: 0; letter-spacing: -.035em; }
+    p { color: #b4cadf; margin: .55rem 0 1rem; }
+    select, button {
+        background: #102237;
+        border: 1px solid #39536f;
+        color: #e6f1fa;
+        cursor: pointer;
+        border-radius: .55rem;
+        font: inherit;
+        padding: .48rem .82rem;
+    }
+    select { color: #66e9e1; font-weight: 600; max-width: 100%; }
+    button:hover, select:hover { border-color: #64e4e1; }
+    :focus-visible { outline: 3px solid #ffcb68; outline-offset: 3px; }
+    #stage { cursor: grab; touch-action: none; user-select: none; }
+    #stage:active { cursor: grabbing; }
+    svg { width: 100%; height: auto; display: block; }
+    footer { margin-top: .8rem; }
+    small { color: #9cb5cc; }
+    @media (max-width: 680px) {
+        main { padding-top: .55rem; }
+        h1 { font-size: 1.5rem; }
+        nav { width: 100%; gap: .35rem; }
+        select { flex: 1; min-width: 0; }
+        nav button { padding: .45rem .7rem; }
+        p { font-size: .92rem; margin: .5rem 0; }
+        #stage { max-width: min(88%, 40vh); margin: auto; }
+        footer { justify-content: center; text-align: center; }
+    }
+</style>
+<main>
+    <header>
+        <h1>Polygon math in 3D</h1>
+        <nav aria-label="Examples">
+            <button id="prev" aria-label="Previous example">←</button>
+            <select id="lesson" aria-label="Choose an example"></select>
+            <button id="next" aria-label="Next example">→</button>
+        </nav>
+    </header>
+    <p id="note" aria-live="polite"></p>
+    <div id="stage" role="group" tabindex="0" aria-label="Two views of the example" aria-describedby="hint"></div>
+    <footer>
+        <small id="hint">Drag either view or use the arrow keys to rotate both.</small>
+        <nav aria-label="Camera">
+            <button id="above">Top view</button>
+            <button id="reset">Reset view</button>
+        </nav>
+    </footer>
+    <noscript>Enable JavaScript to rotate the examples, or see the still images in README.md.</noscript>
+</main>
+<script>
+"use strict";
+
+// Each view uses a local 3D frame. For examples 2–5 its axes are
+// AB / 4, AC / 5 and the unit normal of the tilted triangle.
+const lessons = [
+    ["length", "Length and direction", "From A to C", "One step toward C", "Length = 5", "Length = 1",
+        "C is 3 across and 4 up. Five equal steps in the same direction reach C."],
+    ["dot", "Dot product", "Perpendicular vectors", "Move the tip of v", "4 × 0 = 0", "4 × 2 = 8",
+        "Look at the part of v that points along u. Its length changes from zero to two."],
+    ["cross", "Triangle area", "AB × AC", "AC × AB", "Area = 10", "Area = 10",
+        "The gold normal reverses when you swap the sides. The triangle keeps the same area."],
+    ["turn", "Left and right", "From A to B", "From B to A", "Q left   ·   R right", "Q right   ·   R left",
+        "Keep the normal fixed and walk along the arrow. The same points switch sides."],
+    ["segment", "Point on a segment", "P between A and B", "P past B", "On segment", "Beyond segment",
+        "Both points are on the infinite line. Only the first lies between the endpoints."],
+    ["sector", "Inside a sector", "Sweep from u to v", "Sweep from v to u", "90°   ·   P inside", "270°   ·   P outside",
+        "Follow the gold arc counterclockwise. Swapping the rays selects the rest of the plane."],
+    ["winding", "Polygon normal", "Clockwise from above", "Reverse the vertices", "Normal = (0, 0, 1)", "Normal = (0, 0, −1)",
+        "Follow the arrows around the L. Each unit tile contributes the same area in either order."],
+    ["centroid", "Center of mass", "Full plate", "Remove nine tiles", "G = (2, 2, 0)", "G ≈ (1.36, 1.36, 0)",
+        "The gold marker is the balance point. Removing the upper corner pulls it toward the two arms."],
+    ["crossing", "Segment intersection", "One unit apart", "Lower CD onto AB", "No intersection", "Meet at (2, 0, 0)",
+        "Try the top view. The two projections look identical even though only one pair meets in space."],
+    ["visible", "Visible vertices", "From P to (0, 0, 0)", "From P to (4, 1, 0)", "Blocked by an edge", "Closest visible vertex",
+        "The first path crosses the outline before reaching its corner. The second reaches its corner directly."]
+];
+
+const ink = "#091828", white = "#eef7ff", muted = "#a5bdd8", aqua = "#52e7e1";
+const lilac = "#beabff", gold = "#ffcb68", coral = "#ff907d";
+const rad = Math.PI / 180;
+const mix = (a, b, t) => a.map((value, i) => value + t * (b[i] - value));
+const xy = p => p.map(n => +n.toFixed(2)).join(",");
+const line = (a, b, color, w, opacity = 1, dash = "") =>
+    '<polyline points="' + xy(a) + " " + xy(b) + '" fill="none" stroke="' + color + '" stroke-width="' + w +
+    '" opacity="' + opacity + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + '/>';
+const shape = (points, fill, stroke = "none", w = 0, opacity = 1) =>
+    '<polygon points="' + points.map(xy).join(" ") + '" fill="' + fill + '" fill-opacity="' + opacity +
+    '" stroke="' + stroke + '" stroke-width="' + w + '"/>';
+const circle = (p, r, fill, stroke = "none", w = 0) =>
+    '<circle cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="' + r + '" fill="' + fill +
+    '" stroke="' + stroke + '" stroke-width="' + w + '"/>';
+const text = (p, s, color = white, size = 25) =>
+    '<text x="' + p[0].toFixed(2) + '" y="' + (p[1] + size * .34).toFixed(2) + '" font-size="' + size +
+    '" fill="' + color + '" stroke="' + ink + '" stroke-width="5" paint-order="stroke">' + s + '</text>';
+
+function arrow(a, b, color, width = 5, head = 19) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const length = Math.hypot(dx, dy);
+    if (length < 2) return circle(b, 5, color);
+    const h = Math.min(head, .65 * length);
+    const base = mix(b, a, h / length);
+    const left = [base[0] - .45 * h * dy / length, base[1] + .45 * h * dx / length];
+    return line(a, base, color, width) + shape([left, b, mix(left, base, 2)], color);
+}
+
+const cameras = {
+    length:   [75, 14, 59, [0, 1.5, 2]],
+    dot:      [-29, 39, 63, [1.6, 2.1, 0]],
+    cross:    [-30, 31, 62, [1.3, 1.9, 0]],
+    turn:     [-27, 43, 66, [2, 0, 0]],
+    segment:  [-26, 45, 86, [2.5, 0, 0]],
+    sector:   [32, 48, 58, [0, 0, 0]],
+    winding:  [33, 32, 71, [1.46, 1.65, 0]],
+    centroid: [33, 39, 67, [2, 2, 0]],
+    crossing: [40, 34, 93, [2, 0, .42]],
+    visible:  [35, 44, 63, [1.55, 1.7, 0]]
+};
+
+function draw(name, second, yaw, pitch) {
+    const [az, el, scale, center] = cameras[name];
+    const a = (az + yaw) * rad, e = Math.min(90, Math.max(4, el + pitch)) * rad;
+    const ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
+    const zoom = Math.min(1, Math.abs(yaw) / 40 + Math.abs(pitch) / 30);
+    const top = e === 90 * rad;
+    const k = scale * (1 - zoom * .31);
+    function project([x, y, z = 0]) {
+        x -= center[0];
+        y -= center[1];
+        z -= center[2];
+        return [300 + k * (ca * x + sa * y), 209 + k * (se * (sa * x - ca * y) - ce * z)];
+    }
+
+    let out = "", labels = "";
+    const point = (p, color = white, r = 6) => out += circle(project(p), r, color, ink, 3);
+    const edge = (p, q, ...style) => out += line(project(p), project(q), ...style);
+    const vector = (p, q, ...style) => out += arrow(project(p), project(q), ...style);
+    const face = (vertices, ...style) => out += shape(vertices.map(project), ...style);
+    function label(p, s, dx, dy, color = white) {
+        const [x, y] = project(p);
+        labels += text([x + dx, Math.min(344, Math.max(78, y + dy))], s, color);
+    }
+    function target(p, color, radius = 14) {
+        const c = project(p);
+        out += circle(c, radius, ink, color, 3) + circle(c, radius * .43, color);
+    }
+    function normal(base, tip) {
+        if (top) {
+            const [x, y] = project(base);
+            out += circle([x, y], 14, ink, gold, 3);
+            if (tip[2] > 0) {
+                out += circle([x, y], 5, gold);
+            } else {
+                out += line([x - 6, y - 6], [x + 6, y + 6], gold, 3);
+                out += line([x + 6, y - 6], [x - 6, y + 6], gold, 3);
+            }
+        } else {
+            vector(base, tip, gold, 6, 20);
+            point(base, gold);
+        }
+        label(tip, "n", 28, 0, gold);
+    }
+    function grid(h) {
+        for (let i = -9; i <= 9; i++) {
+            edge([i, -10, h], [i, 10, h], "#89c1ef", 1.2, .16);
+            edge([-10, i, h], [10, i, h], "#89c1ef", 1.2, .16);
+        }
+    }
+    const A = [0, 0, 0], B = [4, 0, 0], C = [0, 5, 0];
+    const gap = "6 8";
+    if (name === "length") {
+        const end = [0, 3, 4], foot = [0, 3, 0];
+        grid(0);
+        face([A, foot, end], "url(#sea)", aqua, 1, .33);
+        edge(A, foot, muted, 2, .9, gap);
+        edge(foot, end, muted, 2, .9, gap);
+        label(mix(A, foot, .5), "3", 0, 22, muted);
+        if (!top) label(mix(foot, end, .5), "4", 24, 0, muted);
+        edge(A, end, aqua, 3, .5);
+        for (let i = 1; i <= 4; i++) point(mix(A, end, i / 5), aqua, 5);
+        vector(A, second ? mix(A, end, .2) : end, gold, 6, 20);
+        point(A);
+        label(A, "A", -23, 5);
+        label(end, "C", 24, 0);
+    }
+
+    if (name === "dot" || name === "cross") {
+        const end = name === "dot" && second ? [2, 5, 0] : C;
+        const foot = [end[0], 0, 0], mid = [4 / 3, 5 / 3, 0];
+        const n = [mid[0], mid[1], second ? -2.25 : 2.25];
+        grid(-.25);
+        face([A, B, end], "url(#sea)", aqua, 2, .67);
+        if (end === C) {
+            edge([.46, 0], [.46, .46], white, 2);
+            edge([.46, .46], [0, .46], white, 2);
+        }
+        vector(A, B, aqua);
+        vector(A, end, lilac);
+        point(A);
+        if (name === "cross") {
+            label(A, "A", 0, 24);
+            label(B, "B", 23, 0, aqua);
+            label(end, "C", -23, 0, lilac);
+            label([2, 0], "4", 8, 23, aqua);
+            label([0, 2.5], "5", -22, 8, lilac);
+            normal(mid, n);
+        } else {
+            if (second) {
+                edge(end, foot, gold, 3, 1, gap);
+                edge(A, foot, gold, 5);
+                point(foot, gold, 7);
+                label([1, 0], "2", 0, 26, gold);
+            }
+            label(B, "u", 23, 0, aqua);
+            label(end, "v", -24, 0, lilac);
+        }
+    }
+
+    if (name === "turn" || name === "segment") {
+        const start = second ? B : A, end = second ? A : B;
+        grid(0);
+        edge([-3, 0], [8, 0], muted, 2.5, .85, "9 9");
+        if (name === "turn") {
+            for (const sign of [-1, 1]) {
+                const fill = (sign > 0) !== second ? aqua : lilac;
+                face([[0, 0], [4, 0], [4, sign * 2.45], [0, sign * 2.45]], fill, fill, 1, .13);
+            }
+            vector(start, end, white, 5, 24);
+            for (const [p, letter, left] of [[[1, 2], "Q", !second], [[3, -2], "R", second]]) {
+                const color = left ? aqua : lilac;
+                edge(p, [p[0], 0], color, 2, .8, gap);
+                target(p, color);
+                label(p, letter, p[1] > 0 ? -32 : 32, 0, color);
+            }
+        } else {
+            const p = [second ? 5 : 2, 0];
+            edge(A, B, aqua, 6);
+            point(A);
+            point(B);
+            target(p, gold);
+            label(p, "P", 0, -35, gold);
+        }
+        label(A, "A", -9, 29);
+        label(B, "B", 10, 28);
+    }
+
+    if (name === "sector") {
+        grid(0);
+        const angle = second ? 270 : 90, start = second ? 90 : 0;
+        const polar = (r, t) => [r * Math.cos(t * rad), r * Math.sin(t * rad), 0];
+        const arc = [A];
+        for (let i = 0; i <= angle; i += 3) arc.push(polar(3, start + i));
+        face(arc, "url(#sea)", aqua, 2.5, .75);
+        for (let i = 0; i < angle - 12; i += 3) {
+            edge(polar(2.5, start + i), polar(2.5, start + i + 3), gold, 4);
+        }
+        vector(polar(2.5, start + angle - 12), polar(2.5, start + angle - 1), gold, 4, 18);
+        vector(A, [3.45, 0], white);
+        vector(A, [0, 3.45], white);
+        label([3.45, 0], "u", 19, 0);
+        label([0, 3.45], "v", 23, 2);
+        point(A);
+        target([1, 1], second ? coral : gold);
+        label([1, 1], "P", 6, -32, second ? coral : gold);
+    }
+
+    if (name === "winding" || name === "centroid" || name === "visible") {
+        const square = name === "centroid" && !second;
+        const plate = square ? [A, [0, 4, 0], [4, 4, 0], B] :
+            [A, [0, 4, 0], [1, 4, 0], [1, 1, 0], [4, 1, 0], B];
+        const below = p => [p[0], p[1], -.18];
+        grid(-.18);
+        face(plate.map(below), "#0a1e37", aqua, 1);
+        for (let i = 0; i < plate.length; i++) {
+            const p = plate[i], q = plate[(i + 1) % plate.length];
+            if ((q[0] - p[0]) * ca + (q[1] - p[1]) * sa < 0) {
+                face([p, q, below(q), below(p)], "#177488", ink, 1.5);
+            }
+        }
+        face(plate, "url(#sea)", aqua, 3);
+        for (let i = 1; i < 4; i++) {
+            const length = square ? 4 : 1;
+            edge([i, 0], [i, length], white, 1.5, .5);
+            edge([0, i], [length, i], white, 1.5, .5);
+        }
+        if (name === "winding") {
+            const base = [.5, 1.9, 0], tip = [.5, 1.9, second ? -1.67 : 1.67];
+            for (let i = 0; i < plate.length; i++) {
+                let p = plate[i], q = plate[(i + 1) % plate.length];
+                if (second) [p, q] = [q, p];
+                vector(mix(p, q, .28), mix(p, q, .72), white, 3, 17);
+            }
+            normal(base, tip);
+        }
+        if (name === "centroid") {
+            const g = square ? 2 : 19 / 14;
+            if (!square) {
+                edge([1, 4], [4, 4], muted, 2, .9, gap);
+                edge([4, 4], [4, 1], muted, 2, .9, gap);
+            }
+            edge([g, 0], [g, g], gold, 2, 1, gap);
+            edge([0, g], [g, g], gold, 2, 1, gap);
+            target([g, g], gold, 10);
+            label([g, g], "G", 30, -12, gold);
+        }
+        if (name === "visible") {
+            const p = [3, 2], q = second ? [4, 1] : A, hit = [1.5, 1];
+            for (const vertex of plate) point(vertex, white, 5);
+            if (second) {
+                edge(p, q, gold, 5);
+            } else {
+                edge(p, hit, coral, 5);
+                edge(hit, q, coral, 4, 1, gap);
+                const [x, y] = project(hit);
+                out += circle([x, y], 16, ink);
+                out += line([x - 8, y - 8], [x + 8, y + 8], coral, 5);
+                out += line([x - 8, y + 8], [x + 8, y - 8], coral, 5);
+            }
+            target(q, second ? gold : coral);
+            point(p, gold, 9);
+            label(p, "P", 0, -28, gold);
+        }
+    }
+
+    if (name === "crossing") {
+        const z = second ? 0 : 1;
+        const c = [2, -2, z], d = [2, 2, z], m = [2, 0, 0], n = [2, 0, z];
+        grid(-.14);
+        if (!second) {
+            edge([2, -2], [2, 2], lilac, 3, .6, gap);
+            for (const p of [c, d]) edge(p, [p[0], p[1]], lilac, 2, .55, gap);
+        }
+        edge(A, B, aqua, 7);
+        edge(c, d, lilac, 7);
+        for (const p of [A, B, c, d]) point(p, white, 7);
+        label(A, "A", -25, 0, aqua);
+        label(B, "B", 25, 0, aqua);
+        label(c, "C", -25, 0, lilac);
+        label(d, "D", 25, 0, lilac);
+        if (second || top) {
+            target(m, gold);
+        } else {
+            edge(m, n, gold, 4, 1, "5 7");
+            point(m, gold, 8);
+            point(n, gold, 8);
+            label([2, 0, .5], "1", 21, 0, gold);
+        }
+    }
+    return out + labels;
+}
+
+function render(index, yaw = 0, pitch = 0, stacked = false) {
+    const [name, title, left, right, resultA, resultB, explanation] = lessons[index];
+    const width = stacked ? 600 : 1200, height = stacked ? 864 : 432;
+    const panel = second => {
+        const shift = second ? (stacked ? "0 432" : "600 0") : "0 0";
+        return '<g transform="translate(' + shift + ')">' +
+            '<rect x="2" y="2" width="596" height="428" fill="url(#sky)" rx="18"/>' +
+            '<g clip-path="url(#window)">' + draw(name, second, yaw, pitch) + '</g>' +
+            text([300, 37], second ? right : left, white, 27) +
+            text([300, 394], second ? resultB : resultA, gold, 29) + '</g>';
+    };
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" ' +
+        'width="' + width + '" height="' + height + '" role="img" aria-labelledby="title desc" ' +
+        'font-family="Segoe UI, Arial, sans-serif" font-weight="600" text-anchor="middle" ' +
+        'stroke-linecap="round" stroke-linejoin="round">\n' +
+        '<title id="title">' + title + '</title><desc id="desc">' + explanation + '</desc>\n' +
+        '<defs>\n' +
+        '<radialGradient id="sky" r=".72"><stop stop-color="#193955"/><stop offset="1" stop-color="#081523"/></radialGradient>\n' +
+        '<linearGradient id="sea" x2=".8" y2="1"><stop stop-color="#24bebc"/><stop offset="1" stop-color="#175283"/></linearGradient>\n' +
+        '<clipPath id="window"><rect x="2" y="60" width="596" height="300"/></clipPath>\n' +
+        '</defs>\n' + panel(false) + '\n' + panel(true) + '\n</svg>';
+}
+
+// Controls
+const stage = document.getElementById("stage");
+const menu = document.getElementById("lesson");
+const note = document.getElementById("note");
+const narrow = window.matchMedia("(max-width: 680px)");
+let index = 0, yaw = 0, pitch = 0, drag = null;
+
+function update() {
+    const name = lessons[index][0];
+    const elevation = cameras[name][1];
+    pitch = Math.min(90 - elevation, Math.max(8 - elevation, pitch));
+    yaw %= 360;
+    if (yaw > 180) yaw -= 360;
+    if (yaw < -180) yaw += 360;
+    stage.innerHTML = render(index, yaw, pitch, narrow.matches);
+    const top = elevation + pitch === 90;
+    let hint = "";
+    if (top && (name === "cross" || name === "winding")) {
+        hint = " A dot points toward you and a cross points away.";
+    }
+    if (top && name === "length") hint = " This view hides the height.";
+    if (note.textContent !== lessons[index][6] + hint) note.textContent = lessons[index][6] + hint;
+}
+
+function choose(i) {
+    index = (i + lessons.length) % lessons.length;
+    menu.selectedIndex = index;
+    yaw = pitch = 0;
+    update();
+}
+
+lessons.forEach((lesson, i) => menu.add(new Option((i + 1) + " / " + lesson[1], i)));
+menu.onchange = () => choose(menu.selectedIndex);
+document.getElementById("prev").onclick = () => choose(index - 1);
+document.getElementById("next").onclick = () => choose(index + 1);
+document.getElementById("reset").onclick = () => choose(index);
+document.getElementById("above").onclick = () => {
+    pitch = 90;
+    update();
+};
+stage.onkeydown = event => {
+    const motion = {ArrowRight: [10, 0], ArrowLeft: [-10, 0], ArrowUp: [0, 8], ArrowDown: [0, -8]};
+    if (!Object.hasOwn(motion, event.key)) return;
+    event.preventDefault();
+    yaw += motion[event.key][0];
+    pitch += motion[event.key][1];
+    update();
+};
+stage.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    stage.setPointerCapture(event.pointerId);
+    drag = [event.clientX, event.clientY, yaw, pitch];
+};
+stage.onpointermove = event => {
+    if (!drag || !stage.hasPointerCapture(event.pointerId)) return;
+    yaw = drag[2] + (event.clientX - drag[0]) * .4;
+    pitch = drag[3] + (drag[1] - event.clientY) * .35;
+    update();
+};
+stage.onlostpointercapture = () => { drag = null; };
+narrow.addEventListener("change", update);
+choose(0);
+</script>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">One contact or a shared interval</title>
+<desc id="d">A nonparallel endpoint contact counts as a crossing. Collinear overlap does not.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">An endpoint on another edge</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Overlap on the same line</text>
+<polyline points="58,242 112,143" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="126,228 180,129" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="194,214 248,115" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="262,200 316,101" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="330,186 384,87" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="398,172 452,73" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="466,158 520,59" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="58,242 466,158" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="76,209 484,125" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="94,176 502,92" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="112,143 520,59" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="76,209 484,125" fill="none" stroke="#55e2da" stroke-width="7"/>
+<circle cx="76" cy="209" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="484" cy="125" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="280,167 452,73" fill="none" stroke="#b9adff" stroke-width="6"/>
+<circle cx="452" cy="73" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="280" cy="167" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="280" cy="167" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="237" y="116" text-anchor="middle" font-size="23" font-weight="600" fill="#ffce72">One contact</text>
+<text x="280" y="302" text-anchor="middle" font-size="26" font-weight="600" fill="#55e2da">true</text>
+<polyline points="618,242 672,143" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="686,228 740,129" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="754,214 808,115" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="822,200 876,101" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="890,186 944,87" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="958,172 1012,73" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="1026,158 1080,59" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="618,242 1026,158" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="636,209 1044,125" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="654,176 1062,92" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="672,143 1080,59" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="636,209 1044,125" fill="none" stroke="#55e2da" stroke-width="7"/>
+<circle cx="636" cy="209" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="1044" cy="125" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="738,188 942,146" fill="none" stroke="#b9adff" stroke-width="10"/>
+<circle cx="738" cy="188" r="8" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="942" cy="146" r="8" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<text x="834" y="110" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">Shared interval</text>
+<text x="840" y="302" text-anchor="middle" font-size="26" font-weight="600" fill="#ff937e">false</text>
+</svg>

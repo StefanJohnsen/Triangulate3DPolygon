@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">Two shallow angles</title>
+<desc id="d">With vertical offsets magnified, only the first purple segment passes through the cyan one. Both segments span 100 units.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Change sides</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Stay on one side</text>
+<polyline points="95,234 68,105" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="192,228 165,99" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="289,222 262,93" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="386,216 359,87" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="483,210 456,81" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="95,234 483,210" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="86,191 474,167" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="77,148 465,124" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="68,105 456,81" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="86,191 474,167" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polyline points="95,234 465,124" fill="none" stroke="#b9adff" stroke-width="5"/>
+<circle cx="86" cy="191" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="474" cy="167" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="95" cy="234" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="465" cy="124" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="95" y="268" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">−h</text>
+<text x="465" y="107" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">+h</text>
+<circle cx="280" cy="179" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="280" cy="179" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="280" y="146" text-anchor="middle" font-size="23" font-weight="600" fill="#ffce72">x = 50</text>
+<text x="280" y="308" text-anchor="middle" font-size="25" font-weight="600" fill="#55e2da">Crossing</text>
+<polyline points="655,234 628,105" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="752,228 725,99" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="849,222 822,93" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="946,216 919,87" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="1043,210 1016,81" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="655,234 1043,210" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="646,191 1034,167" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="637,148 1025,124" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="628,105 1016,81" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="646,191 1034,167" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polyline points="637,148 1016,81" fill="none" stroke="#b9adff" stroke-width="5"/>
+<circle cx="646" cy="191" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="1034" cy="167" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="637" cy="148" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="1016" cy="81" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="637" y="131" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">+h</text>
+<text x="1016" y="64" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">+2h</text>
+<text x="840" y="308" text-anchor="middle" font-size="25" font-weight="600" fill="#ff937e">No crossing</text>
+</svg>

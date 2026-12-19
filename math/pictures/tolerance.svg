@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">One width for two very different lengths</title>
+<desc id="d">The dashed boundaries stay one epsilon from the center line. Both test points lie exactly on a boundary.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Edge length 1</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Edge length 1,000</text>
+<polyline points="121.2,265.65 46.8,132.35" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="175.2,256.74 100.8,123.44" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="229.2,247.83 154.8,114.53" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="283.2,238.92 208.8,105.62" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="337.2,230.01 262.8,96.71" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="391.2,221.1 316.8,87.8" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="445.2,212.19 370.8,78.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="499.2,203.28 424.8,69.98" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="553.2,194.37 478.8,61.07" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="120,263.5 554,191.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="96,220.5 530,148.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="72,177.5 506,105.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="48,134.5 482,62.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polygon points="108,242 528,172.7 480,86.7 60,156" fill="#55e2da" stroke="none" stroke-width="0" fill-opacity="0.16"/>
+<polyline points="108,242 528,172.7" fill="none" stroke="#55e2da" stroke-width="2" stroke-dasharray="7 7" opacity="0.85"/>
+<polyline points="60,156 480,86.7" fill="none" stroke="#55e2da" stroke-width="2" stroke-dasharray="7 7" opacity="0.85"/>
+<polyline points="84,199 504,129.7" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="5 8"/>
+<polyline points="84,199 248.58,171.84" fill="none" stroke="#eef8ff" stroke-width="4"/>
+<polygon points="262,169.63 246.42,179.61 244.04,165.19" fill="#eef8ff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="184,182.5 160,139.5" fill="none" stroke="#ffce72" stroke-width="3"/>
+<circle cx="184" cy="182.5" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="160" cy="139.5" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="160" cy="139.5" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="141" y="122.5" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">Q</text>
+<text x="199" y="166.5" text-anchor="middle" font-size="27" font-weight="600" fill="#ffce72">ε</text>
+<text x="280" y="303" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">On the limit  →  NoTurn</text>
+<polyline points="681.2,265.65 606.8,132.35" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="735.2,256.74 660.8,123.44" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="789.2,247.83 714.8,114.53" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="843.2,238.92 768.8,105.62" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="897.2,230.01 822.8,96.71" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="951.2,221.1 876.8,87.8" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="1005.2,212.19 930.8,78.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="1059.2,203.28 984.8,69.98" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="1113.2,194.37 1038.8,61.07" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="680,263.5 1114,191.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="656,220.5 1090,148.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="632,177.5 1066,105.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polyline points="608,134.5 1042,62.89" fill="none" stroke="#6f98c1" stroke-width="1" opacity="0.4"/>
+<polygon points="668,242 1088,172.7 1040,86.7 620,156" fill="#55e2da" stroke="none" stroke-width="0" fill-opacity="0.16"/>
+<polyline points="668,242 1088,172.7" fill="none" stroke="#55e2da" stroke-width="2" stroke-dasharray="7 7" opacity="0.85"/>
+<polyline points="620,156 1040,86.7" fill="none" stroke="#55e2da" stroke-width="2" stroke-dasharray="7 7" opacity="0.85"/>
+<polyline points="644,199 1064,129.7" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="5 8"/>
+<polyline points="644,199 1049.58,132.08" fill="none" stroke="#eef8ff" stroke-width="4"/>
+<polygon points="1063,129.87 1047.42,139.85 1045.04,125.42" fill="#eef8ff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="744,182.5 720,139.5" fill="none" stroke="#ffce72" stroke-width="3"/>
+<circle cx="744" cy="182.5" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="720" cy="139.5" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="720" cy="139.5" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="701" y="122.5" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">Q</text>
+<text x="759" y="166.5" text-anchor="middle" font-size="27" font-weight="600" fill="#ffce72">ε</text>
+<text x="840" y="303" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">On the limit  →  NoTurn</text>
+</svg>

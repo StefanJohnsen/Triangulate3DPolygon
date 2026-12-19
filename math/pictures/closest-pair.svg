@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">Closest points on two skew lines</title>
+<desc id="d">The first line lies below the second. Their closest points are one unit apart, even though both parameters are one half.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<text x="323" y="42" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">The shortest connection</text>
+<polyline points="51,190 183,126" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="157,216 289,152" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="263,242 395,178" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="369,268 501,204" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="475,294 607,230" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="51,190 475,294" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="117,158 541,262" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="183,126 607,230" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="197,274 197,201" fill="none" stroke="#b9adff" stroke-width="1.8" stroke-dasharray="5 6" opacity="0.8"/>
+<polyline points="461,146 461,73" fill="none" stroke="#b9adff" stroke-width="1.8" stroke-dasharray="5 6" opacity="0.8"/>
+<polyline points="197,274 461,146" fill="none" stroke="#b9adff" stroke-width="2" stroke-dasharray="5 7" opacity="0.7"/>
+<polyline points="117,158 541,262" fill="none" stroke="#55e2da" stroke-width="7"/>
+<polyline points="197,201 461,73" fill="none" stroke="#b9adff" stroke-width="7"/>
+<circle cx="117" cy="158" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="94" y="165" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">A</text>
+<circle cx="541" cy="262" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="565" y="269" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">B</text>
+<circle cx="197" cy="201" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="171" y="208" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">C</text>
+<circle cx="461" cy="73" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="484" y="80" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">D</text>
+<polyline points="329,210 329,137" fill="none" stroke="#ffce72" stroke-width="5"/>
+<polyline points="350.2,215.2 350.2,199.87" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<polyline points="350.2,199.87 329,194.67" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<polyline points="311.18,145.64 311.18,160.24" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<polyline points="311.18,160.24 329,151.6" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<circle cx="329" cy="210" r="8" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="329" cy="137" r="8" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="311" y="238" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">P</text>
+<text x="307" y="130" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">Q</text>
+<rect x="362" y="146" width="109" height="33" rx="5" fill="#0b1c30" opacity="1"/>
+<text x="373" y="170" text-anchor="start" font-size="23" font-weight="600" fill="#ffce72">gap = 1</text>
+<polyline points="636,35 636,303" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="866" y="58" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Both are midpoints</text>
+<text x="866" y="116" text-anchor="middle" font-size="25" font-weight="600" fill="#55e2da">P = A + 0.5 × (B − A)</text>
+<text x="866" y="158" text-anchor="middle" font-size="25" font-weight="600" fill="#b9adff">Q = C + 0.5 × (D − C)</text>
+<text x="866" y="228" text-anchor="middle" font-size="25" font-weight="600" fill="#eef8ff">P = (2, 0, 0)</text>
+<text x="866" y="269" text-anchor="middle" font-size="25" font-weight="600" fill="#eef8ff">Q = (2, 0, 1)</text>
+<text x="320" y="318" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">PQ is perpendicular to both lines</text>
+</svg>

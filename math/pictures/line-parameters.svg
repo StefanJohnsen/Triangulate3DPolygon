@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">Positions along two lines</title>
+<desc id="d">Solid arrows run from parameter zero to one. At four, the lines meet three segment lengths beyond their endpoints.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Inside both segments</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Where the extended lines meet</text>
+<polyline points="168,80 38,156" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="256,108 126,184" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="344,136 214,212" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="432,164 302,240" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="520,192 390,268" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="168,80 520,192" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="103,118 455,230" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="38,156 390,268" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="103,118 440.52,225.39" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polygon points="455,230 434.42,232.02 439.37,216.45" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="409,98 162.12,242.33" fill="none" stroke="#b9adff" stroke-width="5"/>
+<polygon points="149,250 161.28,233.36 169.53,247.46" fill="#b9adff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="82" y="113" text-anchor="middle" font-size="24" font-weight="600" fill="#55e2da">A</text>
+<text x="475" y="245" text-anchor="middle" font-size="24" font-weight="600" fill="#55e2da">B</text>
+<text x="423" y="88" text-anchor="middle" font-size="24" font-weight="600" fill="#b9adff">C</text>
+<text x="129" y="267" text-anchor="middle" font-size="24" font-weight="600" fill="#b9adff">D</text>
+<circle cx="279" cy="174" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="279" cy="174" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="280" y="304" text-anchor="middle" font-size="27" font-weight="600" fill="#ffce72">t₁ = t₂ = 0.5</text>
+<polyline points="626,106 715.1,117.47" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polygon points="727,119 711.3,123.48 712.95,110.69" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="626,258 715.35,235.88" fill="none" stroke="#b9adff" stroke-width="5"/>
+<polygon points="727,233 713.99,242.87 710.89,230.34" fill="#b9adff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="727,119 1030,158" fill="none" stroke="#55e2da" stroke-width="3" stroke-dasharray="9 9"/>
+<polyline points="727,233 1030,158" fill="none" stroke="#b9adff" stroke-width="3" stroke-dasharray="9 9"/>
+<text x="626" y="91" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">A</text>
+<text x="727" y="103" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">B</text>
+<text x="626" y="289" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">C</text>
+<text x="727" y="264" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">D</text>
+<circle cx="828" cy="132" r="5" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="828" cy="208" r="5" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="929" cy="145" r="5" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="929" cy="183" r="5" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="1030" cy="158" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="1030" cy="158" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="674" y="185" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">0 → 1</text>
+<text x="1030" y="129" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">4</text>
+<text x="840" y="304" text-anchor="middle" font-size="27" font-weight="600" fill="#ffce72">t₁ = t₂ = 4</text>
+</svg>

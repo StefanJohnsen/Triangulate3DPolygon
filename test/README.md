@@ -1,6 +1,6 @@
 # Triangulate 3D polygon tests
 
-**All 101 tests passed** on Windows with MSVC in C++17 mode, including the stress and integration tests. The six figures below show the triangles that [TriangulatePolygon.h](../TriangulatePolygon.h) returned for single contours without holes.
+**53 triangulation tests and 58 [math tests](../math/README.md) passed** on Windows with MSVC in C++17 mode, including the stress and integration tests. The six figures below show the triangles that [TriangulatePolygon.h](../TriangulatePolygon.h) returned for single contours without holes.
 
 [Run the tests](#run-the-tests) · [Results](#results) · [What the tests check](#what-the-tests-check)
 
@@ -36,9 +36,11 @@ The starting triangle has a projected area of 29,524.5 in the XY plane. Each new
 
 The suite also covers repeated points, collinear vertices, long thin triangles, coordinates far from the origin and a concave vertex lying exactly on a candidate diagonal.
 
-The area tests start each thin polygon at every vertex and check both windings. A concave quadrilateral must yield two triangles with the correct winding even when rounding in Newell's sum would erase the area or reverse its sign.
+The [math tests](../math/MathTests.cpp) start each thin polygon at every vertex and check both windings. A concave quadrilateral must yield two triangles with the correct winding even when rounding in Newell's sum would erase the area or reverse its sign.
 
 ## Run the tests
+
+The [math suite](../math/README.md#run-the-math-tests) is a separate executable. Run it from the repository root. The commands and counts below apply to `TriangulatePolygonTests.cpp` only.
 
 Start in the [repository root](../README.md) with a C++17 compiler. The default run and all four stress tests need only the standard library.
 
@@ -64,8 +66,8 @@ The second run includes the default tests, the three large contours and the 10,0
 
 | MSVC build | Default run | With `--stress` |
 | --- | ---: | ---: |
-| Standard library only | 93 passed | 97 passed |
-| With Unify3DPolygon | 97 passed | 101 passed |
+| Standard library only | 45 passed | 49 passed |
+| With Unify3DPolygon | 49 passed | 53 passed |
 
 To include the four optional integration tests, place [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon) beside this repository. From `test/`, add `/I../..` to the MSVC command or `-I../..` to the Linux or macOS command.
 

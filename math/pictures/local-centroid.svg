@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">The center follows the shift</title>
+<desc id="d">In the XY plane, the centroid of the plate stays 19 units from each local axis. The empty corner contributes no material.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Local coordinates</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Translate by (1,000,000, 1,000,000)</text>
+<polyline points="135,200 255,108" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="181,218 301,126" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="227,236 347,144" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="273,254 393,162" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="319,272 439,180" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="135,200 319,272" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="165,177 349,249" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="195,154 379,226" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="225,131 409,203" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="255,108 439,180" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polygon points="135,200 255,108 301,126 211,195 349,249 319,272" fill="url(#face)" stroke="#55e2da" stroke-width="3" fill-opacity="1"/>
+<polyline points="181,218 211,195" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="165,177 211,195" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="227,236 257,213" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="195,154 241,172" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="273,254 303,231" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="225,131 271,149" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="197.43,224.43 238.14,193.21" fill="none" stroke="#ffce72" stroke-width="2" stroke-dasharray="4 4"/>
+<polyline points="175.71,168.79 238.14,193.21" fill="none" stroke="#ffce72" stroke-width="2" stroke-dasharray="4 4"/>
+<polyline points="255,108 439,180" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="6 6"/>
+<polyline points="439,180 319,272" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="238.14285714285717" cy="193.21428571428572" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="238.14285714285717" cy="193.21428571428572" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="270.14285714285717" y="196.21428571428572" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">G</text>
+<circle cx="135" cy="200" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="133" y="183" text-anchor="middle" font-size="21" font-weight="600" fill="#eef8ff">O</text>
+<text x="280" y="310" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">G = (19, 19)</text>
+<polyline points="695,200 815,108" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="741,218 861,126" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="787,236 907,144" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="833,254 953,162" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="879,272 999,180" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="695,200 879,272" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="725,177 909,249" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="755,154 939,226" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="785,131 969,203" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="815,108 999,180" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polygon points="695,200 815,108 861,126 771,195 909,249 879,272" fill="url(#face)" stroke="#55e2da" stroke-width="3" fill-opacity="1"/>
+<polyline points="741,218 771,195" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="725,177 771,195" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="787,236 817,213" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="755,154 801,172" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="833,254 863,231" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="785,131 831,149" fill="none" stroke="#eef8ff" stroke-width="1" opacity="0.5"/>
+<polyline points="757.43,224.43 798.14,193.21" fill="none" stroke="#ffce72" stroke-width="2" stroke-dasharray="4 4"/>
+<polyline points="735.71,168.79 798.14,193.21" fill="none" stroke="#ffce72" stroke-width="2" stroke-dasharray="4 4"/>
+<polyline points="815,108 999,180" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="6 6"/>
+<polyline points="999,180 879,272" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="798.1428571428571" cy="193.21428571428572" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="798.1428571428571" cy="193.21428571428572" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="830.1428571428571" y="196.21428571428572" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">G</text>
+<circle cx="695" cy="200" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="693" y="183" text-anchor="middle" font-size="21" font-weight="600" fill="#eef8ff">O</text>
+<text x="840" y="310" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">G = (1,000,019, 1,000,019)</text>
+</svg>

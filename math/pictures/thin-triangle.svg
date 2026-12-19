@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">Losing a triangle in one subtraction</title>
+<desc id="d">Exaggerated width. Rounding the first edge makes C look collinear. The recovered cross product has a Z component of minus one.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Round the edge first</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Keep the original vertices</text>
+<polyline points="78,254 48,186" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="143,238 113,170" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="208,222 178,154" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="273,206 243,138" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="338,190 308,122" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="403,174 373,106" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="468,158 438,90" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="533,142 503,74" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="78,254 533,142" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="63,220 518,108" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="48,186 503,74" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="76,216.8 492,114.4" fill="none" stroke="#ff937e" stroke-width="5"/>
+<circle cx="76" cy="216.8" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="76" y="197.8" text-anchor="middle" font-size="22" font-weight="600" fill="#eef8ff">A</text>
+<circle cx="492" cy="114.4" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="492" y="95.4" text-anchor="middle" font-size="22" font-weight="600" fill="#eef8ff">B</text>
+<circle cx="186.5" cy="189.6" r="8" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="186.5" y="223.6" text-anchor="middle" font-size="22" font-weight="600" fill="#ffce72">C</text>
+<text x="280" y="306" text-anchor="middle" font-size="26" font-weight="600" fill="#ff937e">z = 0     ·     area = 0</text>
+<polyline points="638,254 608,186" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="703,238 673,170" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="768,222 738,154" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="833,206 803,138" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="898,190 868,122" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="963,174 933,106" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="1028,158 998,90" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="1093,142 1063,74" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="638,254 1093,142" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="623,220 1078,108" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="608,186 1063,74" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polygon points="636,216.8 1052,114.4 767.8,237.88" fill="url(#face)" stroke="#55e2da" stroke-width="3" fill-opacity="1"/>
+<circle cx="636" cy="216.8" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="636" y="197.8" text-anchor="middle" font-size="22" font-weight="600" fill="#eef8ff">A</text>
+<circle cx="1052" cy="114.4" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="1052" y="95.4" text-anchor="middle" font-size="22" font-weight="600" fill="#eef8ff">B</text>
+<circle cx="767.8" cy="237.88" r="8" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="767.8" y="271.88" text-anchor="middle" font-size="22" font-weight="600" fill="#ffce72">C</text>
+<polyline points="767.8,237.88 767.95,184.32" fill="none" stroke="#ffce72" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="840" y="306" text-anchor="middle" font-size="26" font-weight="600" fill="#55e2da">z = −1     ·     area = 0.5</text>
+</svg>

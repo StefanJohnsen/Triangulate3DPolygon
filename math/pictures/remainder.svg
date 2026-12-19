@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">A difference of one disappears</title>
+<desc id="d">The rounded products are identical. The gold term represents the part of the first product lost to rounding.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Two rounded products</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Keep the small remainder</text>
+<text x="45" y="96" text-anchor="start" font-size="22" font-weight="600" fill="#aac5de">100,000,001²</text>
+<rect x="45" y="107" width="381" height="37" rx="6" fill="#105160" opacity="1"/>
+<text x="235.5" y="134" text-anchor="middle" font-size="23" font-weight="600" fill="#eef8ff">10,000,000,200,000,000</text>
+<text x="45" y="186" text-anchor="start" font-size="22" font-weight="600" fill="#aac5de">100,000,000 × 100,000,002</text>
+<rect x="45" y="197" width="381" height="37" rx="6" fill="#4a4378" opacity="1"/>
+<text x="235.5" y="224" text-anchor="middle" font-size="23" font-weight="600" fill="#eef8ff">10,000,000,200,000,000</text>
+<text x="280" y="298" text-anchor="middle" font-size="27" font-weight="600" fill="#ff937e">Difference = 0</text>
+<text x="605" y="96" text-anchor="start" font-size="22" font-weight="600" fill="#aac5de">100,000,001²</text>
+<rect x="605" y="107" width="381" height="37" rx="6" fill="#105160" opacity="1"/>
+<text x="795.5" y="134" text-anchor="middle" font-size="23" font-weight="600" fill="#eef8ff">10,000,000,200,000,000</text>
+<rect x="991" y="107" width="79" height="37" rx="6" fill="#ffce72" opacity="1"/>
+<text x="1030" y="134" text-anchor="middle" font-size="24" font-weight="600" fill="#0b1c30">+ 1</text>
+<text x="605" y="186" text-anchor="start" font-size="22" font-weight="600" fill="#aac5de">100,000,000 × 100,000,002</text>
+<rect x="605" y="197" width="381" height="37" rx="6" fill="#4a4378" opacity="1"/>
+<text x="795.5" y="224" text-anchor="middle" font-size="23" font-weight="600" fill="#eef8ff">10,000,000,200,000,000</text>
+<text x="840" y="298" text-anchor="middle" font-size="27" font-weight="600" fill="#55e2da">Difference = 1</text>
+</svg>

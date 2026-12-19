@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">Three adjacent distances</title>
+<desc id="d">A point at the tolerance limit is classified as NoTurn. The next larger double is already Left.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<text x="273" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Zoom in on the boundary</text>
+<polygon points="89,237 473,183 464,133 80,187" fill="#55e2da" stroke="none" stroke-width="0" fill-opacity="0.17"/>
+<polyline points="89,237 71,137" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="153,228 135,128" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="217,219 199,119" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="281,210 263,110" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="345,201 327,101" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="409,192 391,92" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="473,183 455,83" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="89,237 473,183" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="80,187 464,133" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="71,137 455,83" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="89,237 458.74,185.01" fill="none" stroke="#eef8ff" stroke-width="5"/>
+<polygon points="473,183 456.25,193.17 454.1,177.84" fill="#eef8ff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="80,187 464,133" fill="none" stroke="#55e2da" stroke-width="3" stroke-dasharray="7 7"/>
+<circle cx="272" cy="160" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="272" cy="160" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="251" y="131" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">Q</text>
+<text x="116" y="164" text-anchor="middle" font-size="26" font-weight="600" fill="#55e2da">ε</text>
+<text x="273" y="303" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">One step in double precision</text>
+<polyline points="286,147 528,71" fill="none" stroke="#ffce72" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.75"/>
+<polyline points="287,167 528,267" fill="none" stroke="#ffce72" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.75"/>
+<rect x="528" y="70" width="554" height="198" rx="12" fill="#071626" opacity="1"/>
+<rect x="528" y="169" width="554" height="99" rx="8" fill="#55e2da" opacity="0.13"/>
+<polyline points="529,169 1081,169" fill="none" stroke="#55e2da" stroke-width="2" stroke-dasharray="7 7"/>
+<polyline points="566,96 566,245" fill="none" stroke="#aac5de" stroke-width="2"/>
+<circle cx="566" cy="108" r="8" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<rect x="591" y="90" width="261" height="36" rx="7" fill="#0d2132" opacity="1"/>
+<text x="602" y="116" text-anchor="start" font-size="22" font-weight="600" fill="#eef8ff">Next value above ε</text>
+<rect x="917" y="90" width="142" height="36" rx="7" fill="#0d2132" opacity="1"/>
+<text x="988" y="116" text-anchor="middle" font-size="23" font-weight="600" fill="#ffce72">Left</text>
+<circle cx="566" cy="169" r="8" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<rect x="591" y="151" width="261" height="36" rx="7" fill="#0d2132" opacity="1"/>
+<text x="602" y="177" text-anchor="start" font-size="22" font-weight="600" fill="#eef8ff">Exactly ε</text>
+<rect x="917" y="151" width="142" height="36" rx="7" fill="#0d2132" opacity="1"/>
+<text x="988" y="177" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">NoTurn</text>
+<circle cx="566" cy="230" r="8" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<rect x="591" y="212" width="261" height="36" rx="7" fill="#0d2132" opacity="1"/>
+<text x="602" y="238" text-anchor="start" font-size="22" font-weight="600" fill="#eef8ff">Next value below ε</text>
+<rect x="917" y="212" width="142" height="36" rx="7" fill="#0d2132" opacity="1"/>
+<text x="988" y="238" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">NoTurn</text>
+<text x="807" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Result from exactTurn()</text>
+<text x="807" y="303" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">The boundary itself is included</text>
+</svg>

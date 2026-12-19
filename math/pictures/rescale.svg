@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">An area vector too large to square</title>
+<desc id="d">A square with sides of ten to the power one hundred has a finite area vector. Dividing by the largest component keeps normalization in range.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Square with sides of 10¹⁰⁰</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Rescale before squaring</text>
+<polyline points="184,117 76,181" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="259,144 151,208" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="334,171 226,235" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="409,198 301,262" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="484,225 376,289" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="184,117 484,225" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="130,149 430,257" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="76,181 376,289" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polygon points="259,144 151,208 301,262 409,198" fill="url(#face)" stroke="#55e2da" stroke-width="2" fill-opacity="0.86"/>
+<circle cx="259" cy="144" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="151" cy="208" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="301" cy="262" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="409" cy="198" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="280,203 280,94.2" fill="none" stroke="#ffce72" stroke-width="5"/>
+<polyline points="270.25,90.69 289.75,97.71" fill="none" stroke="#eef8ff" stroke-width="3"/>
+<polyline points="270.25,80.49 289.75,87.51" fill="none" stroke="#eef8ff" stroke-width="3"/>
+<polyline points="280,84 280,70.16" fill="none" stroke="#ffce72" stroke-width="5"/>
+<polygon points="280,58.16 286.45,73.16 273.55,73.16" fill="#ffce72" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="300" y="99" text-anchor="start" font-size="25" font-weight="600" fill="#ffce72">2 × 10²⁰⁰</text>
+<circle cx="280" cy="203" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="280" y="309" text-anchor="middle" font-size="25" font-weight="600" fill="#ff937e">Squared length overflows</text>
+<polyline points="744,117 636,181" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="819,144 711,208" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="894,171 786,235" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="969,198 861,262" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="1044,225 936,289" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="744,117 1044,225" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="690,149 990,257" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="636,181 936,289" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polygon points="819,144 711,208 861,262 969,198" fill="url(#face)" stroke="#55e2da" stroke-width="2" fill-opacity="0.86"/>
+<circle cx="819" cy="144" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="711" cy="208" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="861" cy="262" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="969" cy="198" r="5" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="840,203 840,102.6" fill="none" stroke="#ffce72" stroke-width="5"/>
+<polygon points="840,87.4 848.17,106.4 831.83,106.4" fill="#ffce72" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="862" y="106" text-anchor="start" font-size="25" font-weight="600" fill="#ffce72">(0, 0, 1)</text>
+<circle cx="840" cy="203" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="840" y="309" text-anchor="middle" font-size="25" font-weight="600" fill="#55e2da">A usable unit normal</text>
+</svg>

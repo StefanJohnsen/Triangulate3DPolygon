@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">Each line has its own parameter</title>
+<desc id="d">The closest pair projects onto one spot. It is one quarter of the way from A to B and three quarters of the way from C to D.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Two positions in 3D</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">View from above</text>
+<polyline points="104,235 196,167" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="152,244 244,176" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="200,253 292,185" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="248,262 340,194" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="296,271 388,203" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="344,280 436,212" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="392,289 484,221" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="440,298 532,230" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="104,235 440,298" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="150,201 486,264" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="196,167 532,230" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="102,192 486,264" fill="none" stroke="#55e2da" stroke-width="6"/>
+<polyline points="60,229 244,93" fill="none" stroke="#b9adff" stroke-width="6"/>
+<polyline points="198,210 198,127" fill="none" stroke="#ffce72" stroke-width="5"/>
+<circle cx="102" cy="192" r="7" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<text x="84" y="182" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">A</text>
+<circle cx="486" cy="264" r="7" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<text x="507" y="273" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">B</text>
+<circle cx="60" cy="229" r="7" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<text x="44" y="259" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">C</text>
+<circle cx="244" cy="93" r="7" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<text x="268" y="98" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">D</text>
+<circle cx="198" cy="210" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="198" y="245" text-anchor="middle" font-size="23" font-weight="600" fill="#ffce72">P</text>
+<circle cx="198" cy="127" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="176" y="120" text-anchor="middle" font-size="23" font-weight="600" fill="#ffce72">Q</text>
+<text x="280" y="311" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">P and Q are one unit apart</text>
+<polyline points="628,89 628,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="675,89 675,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="722,89 722,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="769,89 769,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="816,89 816,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="863,89 863,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="910,89 910,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="957,89 957,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="1004,89 1004,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="628,89 1004,89" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="628,136 1004,136" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="628,183 1004,183" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="628,230 1004,230" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="628,277 1004,277" fill="none" stroke="#6f98c1" stroke-width="1.4" opacity="0.3"/>
+<polyline points="628,136 1004,136" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polyline points="722,277 722,89" fill="none" stroke="#b9adff" stroke-width="5"/>
+<polyline points="628,136 722,136" fill="none" stroke="#55e2da" stroke-width="11"/>
+<polyline points="722,277 722,136" fill="none" stroke="#b9adff" stroke-width="11"/>
+<circle cx="628" cy="136" r="7" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<text x="605" y="143" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">A</text>
+<circle cx="1004" cy="136" r="7" fill="#55e2da" stroke="#0b1c30" stroke-width="3"/>
+<text x="1028" y="144" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">B</text>
+<circle cx="722" cy="277" r="7" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<text x="696" y="286" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">C</text>
+<circle cx="722" cy="89" r="7" fill="#b9adff" stroke="#0b1c30" stroke-width="3"/>
+<text x="722" y="79" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">D</text>
+<circle cx="722" cy="136" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="722" cy="136" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<text x="827" y="113" text-anchor="middle" font-size="22" font-weight="600" fill="#ffce72">P and Q</text>
+<rect x="772" y="169" width="270" height="96" rx="9" fill="#0b1c30" opacity="0.98"/>
+<text x="907" y="206" text-anchor="middle" font-size="23" font-weight="600" fill="#55e2da">t₁ = 2 / 8 = 0.25</text>
+<text x="907" y="245" text-anchor="middle" font-size="23" font-weight="600" fill="#b9adff">t₂ = 3 / 4 = 0.75</text>
+<text x="837" y="313" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">One crossing in projection</text>
+</svg>

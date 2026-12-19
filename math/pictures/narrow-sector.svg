@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">A small gap grows along the rays</title>
+<desc id="d">At x equals 16 the rays are four epsilon apart. The white point is outside both tolerance strips and the gold point is near the upper ray.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<text x="555" y="42" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Two rays almost share a direction</text>
+<polyline points="82,84.05 82,303.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="178,82.05 178,301.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="274,80.05 274,299.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="370,78.05 370,297.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="466,76.05 466,295.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="562,74.05 562,293.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="658,72.05 658,291.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="754,70.05 754,289.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="850,68.05 850,287.35" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="82,284 850,268" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="82,241 850,225" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="82,198 850,182" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="82,155 850,139" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polyline points="82,112 850,96" fill="none" stroke="#6f98c1" stroke-width="1.2" opacity="0.3"/>
+<polygon points="82,112 850,96 850,268" fill="#55e2da" stroke="none" stroke-width="0" fill-opacity="0.1"/>
+<polygon points="82,112 850,96 850,139 82,155" fill="#55e2da" stroke="none" stroke-width="0" fill-opacity="0.2"/>
+<polygon points="82,112 850,268 850,225 82,69" fill="#b9adff" stroke="none" stroke-width="0" fill-opacity="0.2"/>
+<polyline points="82,112 864.4,95.7" fill="none" stroke="#55e2da" stroke-width="4"/>
+<polygon points="878.8,95.4 860.97,103.51 860.64,88.04" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="82,112 864.69,270.98" fill="none" stroke="#b9adff" stroke-width="4"/>
+<polygon points="878.8,273.85 859.62,277.85 862.7,262.68" fill="#b9adff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<circle cx="82" cy="112" r="7" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="850" cy="117.5" r="13" fill="#0b1c30" stroke="#ffce72" stroke-width="3"/>
+<circle cx="850" cy="117.5" r="5" fill="#ffce72" stroke="#ffce72" stroke-width="0"/>
+<circle cx="850" cy="182" r="13" fill="#0b1c30" stroke="#eef8ff" stroke-width="3"/>
+<circle cx="850" cy="182" r="5" fill="#eef8ff" stroke="#eef8ff" stroke-width="0"/>
+<text x="818" y="141" text-anchor="end" font-size="22" font-weight="600" fill="#ffce72">Near the edge</text>
+<text x="815" y="190" text-anchor="end" font-size="22" font-weight="600" fill="#eef8ff">Middle</text>
+<polyline points="922,96 922,268" fill="none" stroke="#ffce72" stroke-width="2" stroke-dasharray="4 5"/>
+<polyline points="916,96 928,96" fill="none" stroke="#ffce72" stroke-width="2"/>
+<polyline points="916,268 928,268" fill="none" stroke="#ffce72" stroke-width="2"/>
+<text x="944" y="189" text-anchor="start" font-size="23" font-weight="600" fill="#ffce72">4ε</text>
+<text x="75" y="162" text-anchor="middle" font-size="23" font-weight="600" fill="#eef8ff">O</text>
+<text x="130" y="89" text-anchor="middle" font-size="21" font-weight="600" fill="#aac5de">x = 1</text>
+<polyline points="130,111 130,121.75" fill="none" stroke="#ffce72" stroke-width="4"/>
+<text x="130" y="182" text-anchor="middle" font-size="22" font-weight="600" fill="#ffce72">ε / 4</text>
+<polyline points="130,126.05 130,156" fill="none" stroke="#ffce72" stroke-width="1.6" stroke-dasharray="4 5"/>
+<text x="845" y="310" text-anchor="middle" font-size="22" font-weight="600" fill="#aac5de">x = 16</text>
+<text x="420" y="307" text-anchor="middle" font-size="21" font-weight="600" fill="#aac5de">Vertical distances magnified</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">One axis can rule out contact</title>
+<desc id="d">Both intervals get one epsilon of padding. A remaining gap rules out contact. When they just touch, the result is inconclusive.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Gap of 3ε</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Gap of 2ε</text>
+<polyline points="53,93 53,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="173,141 173,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="389,95 389,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="504,148 504,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="53,93 173,141" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polyline points="389,95 504,148" fill="none" stroke="#b9adff" stroke-width="5"/>
+<circle cx="53" cy="93" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="173" cy="141" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="389" cy="95" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="504" cy="148" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="38,211 515,211" fill="none" stroke="#aac5de" stroke-width="2"/>
+<polyline points="53,211 173,211" fill="none" stroke="#55e2da" stroke-width="9"/>
+<polyline points="389,211 504,211" fill="none" stroke="#b9adff" stroke-width="9"/>
+<rect x="173" y="200" width="72" height="22" rx="3" fill="#55e2da" opacity="0.35"/>
+<rect x="317" y="200" width="72" height="22" rx="3" fill="#b9adff" opacity="0.42"/>
+<polyline points="173,184 235.4,184" fill="none" stroke="#55e2da" stroke-width="3"/>
+<polygon points="245,184 233,189.16 233,178.84" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="389,184 326.6,184" fill="none" stroke="#b9adff" stroke-width="3"/>
+<polygon points="317,184 329,178.84 329,189.16" fill="#b9adff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="206" y="169" text-anchor="middle" font-size="24" font-weight="600" fill="#55e2da">ε</text>
+<text x="356" y="169" text-anchor="middle" font-size="24" font-weight="600" fill="#b9adff">ε</text>
+<polyline points="245,211 317,211" fill="none" stroke="#ff937e" stroke-width="5"/>
+<text x="281" y="248" text-anchor="middle" font-size="22" font-weight="600" fill="#ff937e">ε left</text>
+<text x="280" y="305" text-anchor="middle" font-size="25" font-weight="600" fill="#55e2da">true   ·   rule out</text>
+<polyline points="613,93 613,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="733,141 733,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="877,95 877,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="1064,148 1064,210" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.65"/>
+<polyline points="613,93 733,141" fill="none" stroke="#55e2da" stroke-width="5"/>
+<polyline points="877,95 1064,148" fill="none" stroke="#b9adff" stroke-width="5"/>
+<circle cx="613" cy="93" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="733" cy="141" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="877" cy="95" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="1064" cy="148" r="6" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="598,211 1075,211" fill="none" stroke="#aac5de" stroke-width="2"/>
+<polyline points="613,211 733,211" fill="none" stroke="#55e2da" stroke-width="9"/>
+<polyline points="877,211 1064,211" fill="none" stroke="#b9adff" stroke-width="9"/>
+<rect x="733" y="200" width="72" height="22" rx="3" fill="#55e2da" opacity="0.35"/>
+<rect x="805" y="200" width="72" height="22" rx="3" fill="#b9adff" opacity="0.42"/>
+<polyline points="733,184 795.4,184" fill="none" stroke="#55e2da" stroke-width="3"/>
+<polygon points="805,184 793,189.16 793,178.84" fill="#55e2da" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="877,184 814.6,184" fill="none" stroke="#b9adff" stroke-width="3"/>
+<polygon points="805,184 817,178.84 817,189.16" fill="#b9adff" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="766" y="169" text-anchor="middle" font-size="24" font-weight="600" fill="#55e2da">ε</text>
+<text x="844" y="169" text-anchor="middle" font-size="24" font-weight="600" fill="#b9adff">ε</text>
+<circle cx="805" cy="211" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<text x="805" y="248" text-anchor="middle" font-size="22" font-weight="600" fill="#ffce72">Touch</text>
+<text x="840" y="305" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">false   ·   keep testing</text>
+</svg>

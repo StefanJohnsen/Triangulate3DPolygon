@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">When no plane can be inferred</title>
+<desc id="d">The code returns a default normal for a collinear triangle. That default does not prove that the face has area.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Three noncollinear points</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">All three on one line</text>
+<polyline points="99,283 45,201" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="203,265 149,183" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="307,247 253,165" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="411,229 357,147" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="515,211 461,129" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="99,283 515,211" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="72,242 488,170" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="45,201 461,129" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polygon points="92.8,238.4 467.2,173.6 256.55,267.15" fill="url(#face)" stroke="#55e2da" stroke-width="3" fill-opacity="1"/>
+<polyline points="272.62,226.46 272.62,104.54" fill="none" stroke="#ffce72" stroke-width="5"/>
+<polygon points="272.62,90.14 280.36,108.14 264.88,108.14" fill="#ffce72" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="297" y="104" text-anchor="middle" font-size="25" font-weight="600" fill="#ffce72">n</text>
+<circle cx="92.79999999999998" cy="238.4" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="467.20000000000005" cy="173.6" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="256.55" cy="267.15" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="280" y="307" text-anchor="middle" font-size="24" font-weight="600" fill="#55e2da">The triangle defines a plane</text>
+<polyline points="659,283 605,201" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="763,265 709,183" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="867,247 813,165" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="971,229 917,147" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="1075,211 1021,129" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="659,283 1075,211" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="632,242 1048,170" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="605,201 1021,129" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="840,206 770,98" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="770" y="88" text-anchor="middle" font-size="28" font-weight="600" fill="#aac5de">?</text>
+<polyline points="840,206 910,98" fill="none" stroke="#aac5de" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="910" y="88" text-anchor="middle" font-size="28" font-weight="600" fill="#aac5de">?</text>
+<polyline points="840,206 840,98.4" fill="none" stroke="#ffce72" stroke-width="5"/>
+<polygon points="840,84 847.74,102 832.26,102" fill="#ffce72" stroke="none" stroke-width="1" fill-opacity="1"/>
+<polyline points="652.8,238.4 1027.2,173.6" fill="none" stroke="#55e2da" stroke-width="4"/>
+<circle cx="652.8" cy="238.4" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="1027.2" cy="173.6" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="782.8" cy="215.9" r="8" fill="#eef8ff" stroke="#0b1c30" stroke-width="3"/>
+<text x="840" y="307" text-anchor="middle" font-size="24" font-weight="600" fill="#ffce72">Fallback (0, 0, 1)</text>
+</svg>

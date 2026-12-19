@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="t d"
+  font-family="Segoe UI,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="t">A crossing in projection can hide a gap</title>
+<desc id="d">The two pairs look identical from above. Their vertical gaps are exaggerated. Only the smaller gap is within the tolerance.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#192f4a"/><stop offset="1" stop-color="#081626"/></linearGradient>
+<linearGradient id="face" x1=".1" y1=".1" x2=".8" y2="1"><stop stop-color="#29c3c2"/><stop offset="1" stop-color="#215584"/></linearGradient>
+</defs>
+<rect width="1120" height="338" rx="18" fill="url(#bg)"/>
+<polyline points="560,28 560,310" fill="none" stroke="#2d475e" stroke-width="2"/>
+<text x="280" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Gap of 0.5ε</text>
+<text x="840" y="43" text-anchor="middle" font-size="26" font-weight="600" fill="#eef8ff">Gap of 1.5ε</text>
+<polyline points="50,196 162,128" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="137,221 249,153" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="224,246 336,178" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="311,271 423,203" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="398,296 510,228" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="50,196 398,296" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="106,162 454,262" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="162,128 510,228" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="182,271.5 182,243.5" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 5"/>
+<polyline points="378,152.5 378,124.5" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 5"/>
+<polyline points="182,271.5 378,152.5" fill="none" stroke="#b9adff" stroke-width="2" stroke-dasharray="7 7" opacity="0.6"/>
+<polyline points="106,162 454,262" fill="none" stroke="#55e2da" stroke-width="6"/>
+<polyline points="182,243.5 378,124.5" fill="none" stroke="#b9adff" stroke-width="6"/>
+<polyline points="280,212 280,184" fill="none" stroke="#ffce72" stroke-width="4"/>
+<circle cx="280" cy="212" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="280" cy="184" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="305,212 362,212" fill="none" stroke="#aac5de" stroke-width="1" stroke-dasharray="3 4"/>
+<polyline points="305,156 362,156" fill="none" stroke="#aac5de" stroke-width="1" stroke-dasharray="3 4"/>
+<polyline points="355,156 355,212" fill="none" stroke="#eef8ff" stroke-width="2" stroke-dasharray="4 5"/>
+<polyline points="349,156 361,156" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<polyline points="349,212 361,212" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<text x="368" y="192" text-anchor="start" font-size="23" font-weight="600" fill="#eef8ff">ε</text>
+<text x="280" y="310" text-anchor="middle" font-size="25" font-weight="600" fill="#55e2da">Within tolerance</text>
+<polyline points="610,196 722,128" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="697,221 809,153" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="784,246 896,178" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="871,271 983,203" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="958,296 1070,228" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="610,196 958,296" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="666,162 1014,262" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="722,128 1070,228" fill="none" stroke="#6f98c1" stroke-width="1.25" opacity="0.27"/>
+<polyline points="742,271.5 742,187.5" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 5"/>
+<polyline points="938,152.5 938,68.5" fill="none" stroke="#aac5de" stroke-width="1.5" stroke-dasharray="4 5"/>
+<polyline points="742,271.5 938,152.5" fill="none" stroke="#b9adff" stroke-width="2" stroke-dasharray="7 7" opacity="0.6"/>
+<polyline points="666,162 1014,262" fill="none" stroke="#55e2da" stroke-width="6"/>
+<polyline points="742,187.5 938,68.5" fill="none" stroke="#b9adff" stroke-width="6"/>
+<polyline points="840,212 840,128" fill="none" stroke="#ffce72" stroke-width="4"/>
+<circle cx="840" cy="212" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<circle cx="840" cy="128" r="7" fill="#ffce72" stroke="#0b1c30" stroke-width="3"/>
+<polyline points="865,212 922,212" fill="none" stroke="#aac5de" stroke-width="1" stroke-dasharray="3 4"/>
+<polyline points="865,156 922,156" fill="none" stroke="#aac5de" stroke-width="1" stroke-dasharray="3 4"/>
+<polyline points="915,156 915,212" fill="none" stroke="#eef8ff" stroke-width="2" stroke-dasharray="4 5"/>
+<polyline points="909,156 921,156" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<polyline points="909,212 921,212" fill="none" stroke="#eef8ff" stroke-width="2"/>
+<text x="928" y="192" text-anchor="start" font-size="23" font-weight="600" fill="#eef8ff">ε</text>
+<text x="840" y="310" text-anchor="middle" font-size="25" font-weight="600" fill="#ff937e">Too far apart</text>
+</svg>
