@@ -8,7 +8,9 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <iostream>
+#include <limits>
 #include <random>
 #include <set>
 #include <sstream>
@@ -32,6 +34,7 @@ using std::to_string;
 using std::vector;
 using triangulate::Point;
 using triangulate::TurnDirection;
+using triangulate::Vector;
 using Polygon = vector<Point>;
 
 static constexpr double pi = 3.14159265358979323846;
@@ -456,6 +459,67 @@ int main(int argc, char* argv[])
 
         if (scaled.x != scale || triangulate::divide(scaled, scale).x != 1.0)
             throw runtime_error("Rounded a scale factor to float");
+    });
+
+    test("Length and distance when the squared length is out of range", []
+    {
+        for (const double scale : {1e-200, 1e-160, 1e200})
+        {
+            const Point p{3 * scale, 0, -4 * scale};
+            const Point q{0, 0, -4 * scale};
+
+            if (!triangulate::equal(triangulate::magnitude(p) / scale, 5.0, 2e-15))
+                throw runtime_error("Lost the length of a scaled 3-4-5 triangle");
+
+            if (!triangulate::equal(triangulate::distance(Point{p.x, 0, 0}, q) / scale, 5.0, 2e-15))
+                throw runtime_error("Lost the distance between scaled points");
+
+            if (!triangulate::equal(triangulate::normalize(p), Point{0.6, 0, -0.8}, 1e-15))
+                throw runtime_error("Scaling a vector changed its direction");
+        }
+    });
+
+    test("Distance beyond the range of the input coordinates", []
+    {
+        struct Position32
+        {
+            float x, y, z;
+        };
+
+        constexpr float largest = (std::numeric_limits<float>::max)();
+        const Position32 a{-largest, 0, 0}, b{largest, 0, 0};
+
+        if (triangulate::distance(a, b) != 2.0 * largest)
+            throw runtime_error("The coordinate difference must be computed in double");
+    });
+
+    test("Normalize a vector whose length exceeds double range", []
+    {
+        constexpr double largest = (std::numeric_limits<double>::max)();
+        const Vector v{largest, -largest, 0};
+        const double component = std::sqrt(0.5);
+
+        if (triangulate::magnitude(largest, 0, 0) != largest || !std::isinf(triangulate::magnitude(v)))
+            throw runtime_error("Incorrect length near the largest double");
+
+        if (!triangulate::equal(triangulate::normalize(v), Vector{component, -component, 0}, 1e-15))
+            throw runtime_error("Expected a unit vector even when the length overflows");
+    });
+
+    test("Normalize the smallest nonzero components", []
+    {
+        constexpr double smallest = std::numeric_limits<double>::denorm_min();
+        const Point v{0, smallest, -smallest};
+        const double component = std::sqrt(0.5);
+
+        if (triangulate::magnitude(v) != smallest || triangulate::distance(v, Point{}) != smallest)
+            throw runtime_error("Expected the length to round to the smallest positive double");
+
+        if (!triangulate::equal(triangulate::normalize(v), Point{0, component, -component}, 1e-15))
+            throw runtime_error("Lost the direction of a subnormal vector");
+
+        if (!triangulate::zero(triangulate::normalize(Point{}), 0.0))
+            throw runtime_error("The zero vector must remain zero");
     });
 
     test("Small inclined face far from the origin", []

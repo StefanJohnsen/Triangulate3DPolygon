@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <stdexcept>
 #include <limits>
+#include <utility>
 
 #ifndef TRIANGULATE_EPSILON
 #define TRIANGULATE_EPSILON 1e-6
@@ -69,14 +70,19 @@ namespace triangulate
         return triangulate::equal(d, 1.0);
     }
 
-    inline double magnitude(double x, double y, double z)
-    {
-        return std::sqrt(x * x + y * y + z * z);
-    }
-
     inline double magnitude2(double x, double y, double z)
     {
         return x * x + y * y + z * z;
+    }
+
+    inline double magnitude(double x, double y, double z)
+    {
+        const double squared = triangulate::magnitude2(x, y, z);
+
+        if (std::isnormal(squared))
+            return std::sqrt(squared);
+
+        return std::hypot(x, y, z);
     }
 
     template <typename T = Point, typename = decltype(T::x)>
@@ -177,22 +183,38 @@ namespace triangulate
     template <typename T = Point>
     double distance(const T& p, const T& q)
     {
-        return std::sqrt(triangulate::distance2(p, q));
+        const double x = static_cast<double>(p.x) - q.x;
+        const double y = static_cast<double>(p.y) - q.y;
+        const double z = static_cast<double>(p.z) - q.z;
+
+        return triangulate::magnitude(x, y, z);
     }
 
     template <typename T = Point>
     T normalize(const T& p)
     {
-        const double x = p.x;
-        const double y = p.y;
-        const double z = p.z;
+        double x = p.x;
+        double y = p.y;
+        double z = p.z;
 
-        const auto length = triangulate::magnitude(x, y, z);
+        double squared = triangulate::magnitude2(x, y, z);
 
-        if (length == 0.0)
-            return p;
+        // The direction can be represented even when the length overflows or rounds to a subnormal.
+        if (!std::isnormal(squared))
+        {
+            const double scale = (std::max)({std::abs(x), std::abs(y), std::abs(z)});
 
-        const auto invLength = 1.0 / length;
+            if (scale == 0.0)
+                return p;
+
+            x /= scale;
+            y /= scale;
+            z /= scale;
+
+            squared = triangulate::magnitude2(x, y, z);
+        }
+
+        const auto invLength = 1.0 / std::sqrt(squared);
 
         return {
             static_cast<decltype(p.x)>(x * invLength),
@@ -429,15 +451,6 @@ namespace triangulate
 
 	//-------------------------------------------------------------------------------------------------------
 
-	template <typename T = Point>
-	struct Triangle
-	{
-		Triangle(const T& p0, const T& p1, const T& p2) : p0(p0), p1(p1), p2(p2) {}
-		Triangle(const Triangle& t) : p0(t.p0), p1(t.p1), p2(t.p2) {}
-
-		T p0, p1, p2;
-	};
-
     // Convert before subtraction to preserve small offsets along long edges.
     struct Vector
     {
@@ -461,6 +474,17 @@ namespace triangulate
 
         double x, y, z;
     };
+
+    //-------------------------------------------------------------------------------------------------------
+
+	template <typename T = Point>
+	struct Triangle
+	{
+		Triangle(const T& p0, const T& p1, const T& p2) : p0(p0), p1(p1), p2(p2) {}
+		Triangle(const Triangle& t) : p0(t.p0), p1(t.p1), p2(t.p2) {}
+
+		T p0, p1, p2;
+	};
 
     template <typename T = Point>
     double triangleAreaSquared(const T& a, const T& b, const T& c)
