@@ -447,6 +447,37 @@ static void checkTriangleArea(Polygon triangle, Point expected)
     }
 }
 
+static void checkPolygonArea(Polygon polygon, Point expected)
+{
+    for (int winding = 0; winding < 2; ++winding)
+    {
+        const auto normal = triangulate::normalize(expected);
+
+        for (size_t i = 0; i < polygon.size(); ++i)
+        {
+            if (!triangulate::equal(triangulate::polygonAreaVector(polygon), expected, 0.0))
+                throw runtime_error("Incorrect polygon area vector at start vertex " + to_string(i));
+
+            if (!triangulate::clockwiseOriented(polygon, normal))
+                throw runtime_error("Incorrect polygon winding at start vertex " + to_string(i));
+
+            polygon.push_back(polygon.front());
+
+            if (!triangulate::equal(triangulate::polygonAreaVector(polygon), expected, 0.0))
+                throw runtime_error("Closing the polygon changed its area vector");
+
+            if (!triangulate::equal(triangulate::normalPolygon(polygon), normal, 1e-12))
+                throw runtime_error("Incorrect polygon normal at start vertex " + to_string(i));
+
+            polygon.pop_back();
+            std::rotate(polygon.begin(), polygon.begin() + 1, polygon.end());
+        }
+
+        std::reverse(polygon.begin(), polygon.end());
+        expected = triangulate::multiply(expected, -1.0);
+    }
+}
+
 static void checkIntersection(Point a, Point b, Point c, Point d, const Point& normal, bool expected)
 {
     for (int order = 0; order < 2; ++order)
@@ -723,6 +754,99 @@ int main(int argc, char* argv[])
             }
 
             std::reverse(face.begin(), face.end());
+        }
+    });
+
+    test("A midpoint on a long edge preserves the area of a thin triangle", []
+    {
+        // At the larger scale even individual Newell products exceed the range of double.
+        for (const double step : {1024.0, std::ldexp(1.0, 490)})
+        {
+            const double x = 100'000'000.0 * step;
+            const Point b{x, x + step, 0}, c{x + step, x + 2 * step, 0};
+            const Point midpoint{b.x / 2, b.y / 2, 0};
+
+            checkPolygonArea({Point{}, midpoint, b, c}, {0, 0, step * step});
+        }
+    });
+
+    test("Subdividing a thin polygon far from the origin preserves its area", []
+    {
+        constexpr double origin = 0x1p58;
+        constexpr double x = 100'000'000.0 * 1024.0;
+        const Point a{origin, -origin, 0}, b{origin + x, -origin + x + 1024, 0};
+        const Point c{b.x + 1024, b.y + 1024, 0};
+        const Point p{(a.x + b.x) / 2, (a.y + b.y) / 2, 0};
+        const Point q{(a.x + c.x) / 2, (a.y + c.y) / 2, 0};
+
+        checkPolygonArea({a, p, b, c, q}, {0, 0, 1024.0 * 1024.0});
+    });
+
+    test("A small projected area survives beside two large components", []
+    {
+        constexpr double step = 1024.0;
+        constexpr double x = 100'000'000.0 * step;
+        const Point b{x, x + step, 0}, c{x + step, x + 2 * step, x};
+        const Point midpoint{b.x / 2, b.y / 2, 0};
+
+        checkPolygonArea({Point{}, midpoint, b, c}, {-x * (x + step), x * x, step * step});
+    });
+
+    test("A thin parallelogram keeps its winding in a tilted plane", []
+    {
+        constexpr double step = 1024.0;
+        constexpr double x = 268'435'456.0 * step;
+        constexpr double area = 2 * step * step;
+
+        // In z = x + y the XY determinant is -step squared, independent of x.
+        const Point u{x, x + step, 2 * x + step}, v{step, step, 2 * step};
+        const Point corner{x + step, x + 2 * step, 2 * x + 3 * step};
+
+        checkPolygonArea({Point{}, u, corner, v}, {-area, -area, area});
+    });
+
+    test("A concave polygon keeps its normal at every start vertex", []
+    {
+        constexpr double step = 1024.0;
+        constexpr double x = 100'000'000.0 * step;
+        const Point b{4 * x, 4 * (x + step), 0}, c{x + step, x + 2 * step, 0}, d{4 * step, 4 * step, 0};
+
+        checkPolygonArea({Point{}, b, c, d}, {0, 0, 8 * step * step});
+    });
+
+    test("A finite polygon area survives an overflowing coordinate difference", []
+    {
+        const double x = std::ldexp(1.0, 1023);
+        const double y = std::ldexp(1.0, -1023);
+
+        checkPolygonArea({{x, 0, 0}, {0, y, 0}, {-x, 0, 0}, {0, -y, 0}}, {0, 0, -4});
+    });
+
+    test("A thin concave quadrilateral always yields two triangles with the input winding", []
+    {
+        constexpr double step = 1024.0;
+        constexpr double x = 100'000'000.0 * step;
+        Polygon polygon{{0, 0, 0}, {4 * x, 4 * (x + step), 0}, {x + step, x + 2 * step, 0}, {4 * step, 4 * step, 0}};
+        double expected = -4 * step * step;
+
+        for (int winding = 0; winding < 2; ++winding)
+        {
+            for (size_t i = 0; i < polygon.size(); ++i)
+            {
+                const auto triangles = triangulate::triangulate(polygon);
+                require(triangles.size() == 2, "Lost a triangle after rotating the contour");
+
+                for (const auto& t : triangles)
+                {
+                    const auto area = triangulate::triangleAreaVector(t.p0, t.p1, t.p2);
+                    require(area.z == expected, "Incorrect area or winding for a thin ear");
+                }
+
+                std::rotate(polygon.begin(), polygon.begin() + 1, polygon.end());
+            }
+
+            std::reverse(polygon.begin(), polygon.end());
+            expected = -expected;
         }
     });
 

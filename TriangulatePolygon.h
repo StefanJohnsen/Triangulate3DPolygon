@@ -11,7 +11,7 @@
 
   This software is released under the MIT License.
 
-  The turn and triangle area calculations use expansion arithmetic adapted from Jonathan Richard
+  The turn and area calculations use expansion arithmetic adapted from Jonathan Richard
   Shewchuk's public-domain predicates.c (1996). See https://www.cs.cmu.edu/~quake/robust.html
  */
 
@@ -329,6 +329,14 @@ namespace triangulate
             return a;
         }
 
+        // A fused multiply-add recovers the part lost when the product was rounded.
+        void addProduct(double x, double y)
+        {
+            const double product = x * y;
+            add(std::fma(x, y, -product));
+            add(product);
+        }
+
         friend Expansion operator*(const Expansion& a, const Expansion& b)
         {
             Expansion result;
@@ -336,13 +344,7 @@ namespace triangulate
             for (const double x : a.terms)
             {
                 for (const double y : b.terms)
-                {
-                    const double product = x * y;
-
-                    // A fused multiply-add recovers the product residual without splitting x and y.
-                    result.add(std::fma(x, y, -product));
-                    result.add(product);
-                }
+                    result.addProduct(x, y);
             }
 
             return result;
@@ -584,6 +586,54 @@ namespace triangulate
                 static_cast<decltype(p0.z)>(area.z)};
     }
 
+    // Recompute one projection from the original coordinates. Keep all signed products
+    // in one expansion so that cancellation between edges preserves the low terms.
+    template <typename T, typename X, typename Y>
+    double precisePolygonArea(const std::vector<T>& polygon, size_t n, X x, Y y)
+    {
+        double maxX = 0.0, maxY = 0.0;
+
+        for (size_t i = 0; i < n; ++i)
+        {
+            maxX = (std::max)(maxX, std::abs(static_cast<double>(polygon[i].*x)));
+            maxY = (std::max)(maxY, std::abs(static_cast<double>(polygon[i].*y)));
+        }
+
+        // Scale the two axes independently, leaving room for the sum of 2 * n products.
+        int bits = 0;
+        std::frexp(static_cast<double>(n), &bits);
+        const int target = (std::numeric_limits<double>::max_exponent - bits - 2) / 2;
+
+        const auto shift = [target](double largest)
+        {
+            int exponent = 0;
+            std::frexp(largest, &exponent);
+            return (std::min)(target - exponent, std::numeric_limits<double>::max_exponent - 1);
+        };
+
+        const int sx = shift(maxX), sy = shift(maxY);
+        const double scaleX = std::scalbn(1.0, sx), scaleY = std::scalbn(1.0, sy);
+
+        double px = (polygon[n - 1].*x) * scaleX;
+        double py = (polygon[n - 1].*y) * scaleY;
+
+        Expansion area;
+
+        for (size_t i = 0; i < n; ++i)
+        {
+            const double qx = (polygon[i].*x) * scaleX;
+            const double qy = (polygon[i].*y) * scaleY;
+
+            area.addProduct(qx, py);
+            area.addProduct(-px, qy);
+
+            px = qx;
+            py = qy;
+        }
+
+        return std::scalbn(area.value(), -sx - sy);
+    }
+
     // Sum Newell's terms relative to the first vertex to preserve small faces far from the origin.
     template <typename T = Point>
     T polygonAreaVector(const std::vector<T>& polygon)
@@ -598,7 +648,7 @@ namespace triangulate
             return triangulate::multiply(triangulate::triangleAreaVector(polygon[0], polygon[1], polygon[2]), -1.0);
 
         const auto& origin = polygon.front();
-        Point item{};
+        Point item{}, extent{};
 
         double ax = 0.0, ay = 0.0, az = 0.0;
 
@@ -610,12 +660,39 @@ namespace triangulate
                              static_cast<double>(p.y) - static_cast<double>(origin.y),
                              static_cast<double>(p.z) - static_cast<double>(origin.z)};
 
+            extent.x = (std::max)(extent.x, std::abs(next.x));
+            extent.y = (std::max)(extent.y, std::abs(next.y));
+            extent.z = (std::max)(extent.z, std::abs(next.z));
+
             ax += (next.y - item.y) * (next.z + item.z);
             ay += (next.z - item.z) * (next.x + item.x);
             az += (next.x - item.x) * (next.y + item.y);
 
             item = next;
         }
+
+        // Each Newell term is bounded by four times the product of the two extents.
+        // Allow for rounding the offsets, forming the term and summing n terms.
+        const double count = static_cast<double>(n);
+        const double factor = 4.0 * count * (count + 8.0) * std::numeric_limits<double>::epsilon();
+
+        const auto uncertain = [factor](double area, double x, double y)
+        {
+            if (x == 0.0 || y == 0.0)
+                return area != 0.0;
+
+            const double error = factor * (x * y);
+            return !std::isnormal(area) || std::abs(area) <= error;
+        };
+
+        if (uncertain(ax, extent.y, extent.z))
+            ax = triangulate::precisePolygonArea(polygon, n, &T::y, &T::z);
+
+        if (uncertain(ay, extent.z, extent.x))
+            ay = triangulate::precisePolygonArea(polygon, n, &T::z, &T::x);
+
+        if (uncertain(az, extent.x, extent.y))
+            az = triangulate::precisePolygonArea(polygon, n, &T::x, &T::y);
 
         return {static_cast<decltype(T::x)>(ax), static_cast<decltype(T::y)>(ay),
                 static_cast<decltype(T::z)>(az)};
