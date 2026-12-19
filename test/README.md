@@ -1,6 +1,6 @@
 # Triangulate 3D polygon tests
 
-**All 43 tests passed** on Windows with MSVC in C++17 mode, including the stress and integration tests. The six figures below show the triangles that [TriangulatePolygon.h](../TriangulatePolygon.h) returned for single contours without holes.
+**All 92 tests passed** on Windows with MSVC in C++17 mode, including the stress and integration tests. The six figures below show the triangles that [TriangulatePolygon.h](../TriangulatePolygon.h) returned for single contours without holes.
 
 [Run the tests](#run-the-tests) · [Results](#results) · [What the tests check](#what-the-tests-check)
 
@@ -62,8 +62,8 @@ The second run includes the default tests, the three large contours and the 10,0
 
 | MSVC build | Default run | With `--stress` |
 | --- | ---: | ---: |
-| Standard library only | 35 passed | 39 passed |
-| With Unify3DPolygon | 39 passed | 43 passed |
+| Standard library only | 84 passed | 88 passed |
+| With Unify3DPolygon | 88 passed | 92 passed |
 
 To include the four optional integration tests, place [Unify3DPolygon](https://github.com/StefanJohnsen/Unify3DPolygon) beside this repository. From `test/`, add `/I../..` to the MSVC command or `-I../..` to the Linux or macOS command.
 
