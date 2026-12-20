@@ -10,7 +10,7 @@ Compare each pair. What changed, and what stayed the same? The first ten tests i
 
 ![A sloping edge goes three units across and four up. A unit arrow covers one fifth of it.](pictures/length.svg)
 
-A point is a location. A vector is a move. For A = (0, 0, 0) and C = (0, 3, 4), `subtract(C, A)` gives the move from A to C.
+A point is a location. A vector is a move. For A = (0, 0, 0) and C = (0, 3, 4), `C - A` gives the move from A to C.
 `magnitude()` measures its length, √(3² + 4²) = 5. `normalize()` divides by 5 to keep the direction and give one unit step.
 
 ## 2. How much of one arrow points along the other?

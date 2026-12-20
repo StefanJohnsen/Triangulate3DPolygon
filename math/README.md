@@ -19,8 +19,9 @@ The header puts these names in `triangulate`. This is a guide to their roles. Th
 | Test crossings | `lineIntersectLine()` for two segments, `lineIntersectPolygon()` for a segment and a boundary. |
 | Find the closest positions on infinite lines | `closestPointParameters()` takes an offset and two directions. See section 10 for the difference between lines and segments. |
 | Find visible vertices | `getClosestVertex()` returns an index or a pair. A missing result uses `invalidIndex` in every position, including for [empty inputs](MathTests.cpp#L585). The pair (0, 0) is valid. |
+| Add, subtract or scale points | The operators `+`, `-`, `*` and `/` take `Point` and `Vector`, which are two names for the same type. Convert another point type with `Vector(p)` first. |
 
-The calculation helpers include `Expansion`, `turnVectors()`, `exactTurn()`, `preciseTriangleArea()`, `precisePolygonArea()`, `fastApproxNormalPolygon()`, `scaleDirection()`, `crossesLine()`, `crossingWithinTolerance()` and `separated()`.
+The calculation helpers include `Expansion`, `ExactVector`, `turnVectors()`, `exactTurn()`, `preciseTriangleArea()`, `precisePolygonArea()`, `fastApproxNormalPolygon()`, `scaleDirection()`, `crossesLine()`, `crossingWithinTolerance()` and `separated()`.
 
 </details>
 
@@ -34,9 +35,10 @@ Picture a strip painted along the line, reaching ε to each side. A point inside
 
 This holds when the point lies in the plane of the polygon and the normal you pass to `turn()` has length one.
 
-Two related names appear in the code:
+Three related names appear in the code:
 
 - `epsilon2` is ε × ε. The code compares it with squared distances, which saves a square root.
+- `epsilon4` is ε² × ε². The code compares it with squared areas.
 - **Machine epsilon** is something else. It is the spacing between neighboring `double` values near one, about 2.2 × 10⁻¹⁶. The code uses it to estimate rounding error and to decide when a calculation must be repeated more carefully.
 
 To change the default, define `TRIANGULATE_EPSILON` **before** including [TriangulatePolygon.h](../TriangulatePolygon.h). Use the same value in every source file that includes the header. A project-wide compiler definition such as `/DTRIANGULATE_EPSILON=1e-5` on MSVC or `-DTRIANGULATE_EPSILON=1e-5` on GCC and Clang keeps the definitions consistent.
@@ -86,7 +88,7 @@ struct Vertex
 };
 ```
 
-With `float` members, calculations such as `subtract()` and `cross()` use `double` internally, then round each result back to `float` when returning a point. That rounding can happen between steps. Scalar results such as `dot()` and `distance2()` stay in `double`.
+With `float` members, calculations such as `cross()` and `normalize()` use `double` internally, then round each result back to `float` when returning a point. That rounding can happen between steps. A sum or a difference stays in `double` when you convert with `Vector(p)` and use the operators. Scalar results such as `dot()` and `distance2()` stay in `double`.
 
 The [nearest-vertex test](MathTests.cpp#L566) shows why that matters. Two squared distances are 16,777,219.0625 and 16,777,219.515625. Rounding the smaller one to `float` gives 16,777,220. The next vertex would appear closer. Both `getClosestVertex()` overloads keep the best distance in `double`.
 

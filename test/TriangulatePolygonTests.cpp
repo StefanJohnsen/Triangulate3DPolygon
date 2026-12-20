@@ -454,9 +454,9 @@ int main(int argc, char* argv[])
             throw runtime_error("Lost a small edge far from the origin");
 
         constexpr double scale = 1.0 + 1.0 / 33554432;
-        const auto scaled = triangulate::multiply(Point{1, 0, 0}, scale);
+        const auto scaled = Point{1, 0, 0} * scale;
 
-        if (scaled.x != scale || triangulate::divide(scaled, scale).x != 1.0)
+        if (scaled.x != scale || (scaled / scale).x != 1.0)
             throw runtime_error("Rounded a scale factor to float");
     });
 
@@ -571,7 +571,7 @@ int main(int argc, char* argv[])
         const Position32 p{4096, 1, 0};
 
         if (triangulate::distance2(p, Position32{}) != 16777217.0 ||
-            !triangulate::equal(p, triangulate::divide(p, 1.0)))
+            !triangulate::equal(Vector(p) / 1.0, Vector{4096, 1, 0}, 0.0))
             throw runtime_error("Incorrect result for custom coordinates");
     });
 
@@ -681,8 +681,8 @@ int main(int argc, char* argv[])
 
             for (const auto& t : triangles)
             {
-                const auto ab = triangulate::subtract(t.p1, t.p0);
-                const auto area = triangulate::cross(ab, triangulate::subtract(t.p2, t.p0));
+                const auto ab = t.p1 - t.p0;
+                const auto area = triangulate::cross(ab, t.p2 - t.p0);
                 require(std::abs(triangulate::dot(area, normal) + 4 * std::sqrt(3.0)) < 1e-6, "Inclined area");
             }
 

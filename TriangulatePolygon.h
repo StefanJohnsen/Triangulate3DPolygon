@@ -8,11 +8,13 @@
 
   Author: Stefan Falk Johnsen
   Email: stefan.johnsen@outlook.com
+  GitHub: https://github.com/StefanJohnsen
 
   This software is released under the MIT License.
 
   The turn and area calculations use expansion arithmetic adapted from Jonathan Richard
-  Shewchuk's public-domain predicates.c (1996). See https://www.cs.cmu.edu/~quake/robust.html
+  Shewchuk's public-domain predicates.c (1996), the code for his paper Adaptive Precision
+  Floating-Point Arithmetic (1997). See https://www.cs.cmu.edu/~quake/robust.html
  */
 
 #ifndef TRIANGULATE_POLYGON
@@ -35,10 +37,11 @@ namespace triangulate
 {
     static constexpr double epsilon = TRIANGULATE_EPSILON;
     static constexpr double epsilon2 = epsilon * epsilon;
+    static constexpr double epsilon4 = epsilon2 * epsilon2;
 
-	static constexpr size_t invalidIndex = (std::numeric_limits<size_t>::max)();
+    static constexpr size_t invalidIndex = (std::numeric_limits<size_t>::max)();
 
-	using iteratorPosition = std::vector<uint32_t>::iterator::difference_type;
+    using iteratorPosition = std::vector<uint32_t>::iterator::difference_type;
 
     struct Point
     {
@@ -48,14 +51,30 @@ namespace triangulate
         {
         }
 
+        // Convert to double before subtracting. A difference of two floats can need more digits than a float holds.
+        template <typename T>
+        explicit Point(const T& p) : x(p.x), y(p.y), z(p.z)
+        {
+        }
+
         double x = 0.0;
         double y = 0.0;
         double z = 0.0;
     };
 
-    inline bool equal(double a, double b, double eps)
+    // A vector is the move from one point to another. Both hold three coordinates and share one type.
+    using Vector = Point;
+
+    // Calculations use double. Return the result in the caller's point type.
+    template <typename T>
+    T convert(const Vector& v)
     {
-        return std::fabs(a - b) <= eps;
+        return {static_cast<decltype(T::x)>(v.x), static_cast<decltype(T::y)>(v.y), static_cast<decltype(T::z)>(v.z)};
+    }
+
+    inline bool equal(double a, double b, double tolerance)
+    {
+        return std::fabs(a - b) <= tolerance;
     }
 
     inline bool equal(double a, double b)
@@ -78,6 +97,7 @@ namespace triangulate
         return x * x + y * y + z * z;
     }
 
+    // std::hypot is slow. It is only used when the square is too large or too small for a double.
     inline double magnitude(double x, double y, double z)
     {
         const double squared = triangulate::magnitude2(x, y, z);
@@ -89,15 +109,15 @@ namespace triangulate
     }
 
     template <typename T = Point, typename = decltype(T::x)>
-    bool equal(const T& p, const T& q, double eps)
+    bool equal(const T& p, const T& q, double tolerance)
     {
-        if (!triangulate::equal(p.x, q.x, eps))
+        if (!triangulate::equal(p.x, q.x, tolerance))
             return false;
 
-        if (!triangulate::equal(p.y, q.y, eps))
+        if (!triangulate::equal(p.y, q.y, tolerance))
             return false;
 
-        return triangulate::equal(p.z, q.z, eps);
+        return triangulate::equal(p.z, q.z, tolerance);
     }
 
     template <typename T = Point, typename = decltype(T::x)>
@@ -124,41 +144,46 @@ namespace triangulate
         return triangulate::zero(p, epsilon);
     }
 
-    template <typename T>
-    T add(const T& p, const T& q)
+    // The operators take Point and Vector. Convert another point type with Vector(p) first.
+    inline Vector operator+(const Point& a, const Point& b) noexcept
     {
-        const double x = static_cast<double>(p.x) + q.x;
-        const double y = static_cast<double>(p.y) + q.y;
-        const double z = static_cast<double>(p.z) + q.z;
-
-        return {static_cast<decltype(p.x)>(x), static_cast<decltype(p.y)>(y), static_cast<decltype(p.z)>(z)};
+        return {a.x + b.x, a.y + b.y, a.z + b.z};
     }
 
-    template <typename T>
-    T subtract(const T& p, const T& q)
+    inline Vector operator-(const Point& a, const Point& b) noexcept
     {
-        const double x = static_cast<double>(p.x) - q.x;
-        const double y = static_cast<double>(p.y) - q.y;
-        const double z = static_cast<double>(p.z) - q.z;
-
-        return {static_cast<decltype(p.x)>(x), static_cast<decltype(p.y)>(y), static_cast<decltype(p.z)>(z)};
+        return {a.x - b.x, a.y - b.y, a.z - b.z};
     }
 
-    template <typename T>
-    T multiply(const T& v, double factor)
+    inline Vector& operator+=(Vector& a, const Point& b) noexcept
     {
-        return {static_cast<decltype(v.x)>(v.x * factor), static_cast<decltype(v.y)>(v.y * factor),
-                static_cast<decltype(v.z)>(v.z * factor)};
+        a.x += b.x;
+        a.y += b.y;
+        a.z += b.z;
+
+        return a;
     }
 
-    template <typename T>
-    T divide(const T& v, double factor)
+    inline Vector& operator-=(Vector& a, const Point& b) noexcept
     {
-        if (factor == 0.0)
+        a.x -= b.x;
+        a.y -= b.y;
+        a.z -= b.z;
+
+        return a;
+    }
+
+    inline Point operator*(const Point& p, const double scalar) noexcept
+    {
+        return {p.x * scalar, p.y * scalar, p.z * scalar};
+    }
+
+    inline Point operator/(const Point& p, const double scalar)
+    {
+        if (scalar == 0.0)
             throw std::runtime_error("Division by zero is not allowed.");
 
-        return {static_cast<decltype(v.x)>(v.x / factor), static_cast<decltype(v.y)>(v.y / factor),
-                static_cast<decltype(v.z)>(v.z / factor)};
+        return {p.x / scalar, p.y / scalar, p.z / scalar};
     }
 
     template <typename T = Point>
@@ -202,7 +227,8 @@ namespace triangulate
 
         double squared = triangulate::magnitude2(x, y, z);
 
-        // The direction can be represented even when the length overflows or rounds to a subnormal.
+        // The square of the length can be too large or too small for a double.
+        // Scale the vector first. The direction stays the same.
         if (!std::isnormal(squared))
         {
             const double scale = (std::max)({std::abs(x), std::abs(y), std::abs(z)});
@@ -219,48 +245,38 @@ namespace triangulate
 
         const auto invLength = 1.0 / std::sqrt(squared);
 
-        return {
-            static_cast<decltype(p.x)>(x * invLength),
-            static_cast<decltype(p.y)>(y * invLength),
-            static_cast<decltype(p.z)>(z * invLength)
-        };
+        return triangulate::convert<T>(Vector{x * invLength, y * invLength, z * invLength});
     }
 
-	template <typename T = Point>
-	double dot(const T& u, const T& v)
-	{
-		const auto dx = static_cast<double>(u.x) * static_cast<double>(v.x);
-		const auto dy = static_cast<double>(u.y) * static_cast<double>(v.y);
-		const auto dz = static_cast<double>(u.z) * static_cast<double>(v.z);
+    template <typename T = Point>
+    double dot(const T& u, const T& v)
+    {
+        const auto dx = static_cast<double>(u.x) * static_cast<double>(v.x);
+        const auto dy = static_cast<double>(u.y) * static_cast<double>(v.y);
+        const auto dz = static_cast<double>(u.z) * static_cast<double>(v.z);
 
-		return dx + dy + dz;
-	}
+        return dx + dy + dz;
+    }
 
-	template <typename T = Point>
-	T cross(const T& u, const T& v)
-	{
-		const double ux = u.x;
-		const double uy = u.y;
-		const double uz = u.z;
+    template <typename T = Point>
+    T cross(const T& u, const T& v)
+    {
+        const Vector a(u), b(v);
 
-		const double vx = v.x;
-		const double vy = v.y;
-		const double vz = v.z;
+        return triangulate::convert<T>(Vector{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x});
+    }
 
-        const auto x = static_cast<decltype(u.x)>(uy * vz - uz * vy);
-        const auto y = static_cast<decltype(u.y)>(uz * vx - ux * vz);
-        const auto z = static_cast<decltype(u.z)>(ux * vy - uy * vx);
+    // Where a point lies relative to a direction, seen with the normal pointing at the viewer.
+    enum class TurnDirection : int8_t
+    {
+        Right = 1,
+        Left = -1,
+        NoTurn = 0
+    };
 
-		return {x, y, z};
-	}
-
-	enum class TurnDirection : int8_t
-	{
-		Right = 1,
-		Left = -1,
-		NoTurn = 0
-	};
-
+    // An exact number, kept as a sum of doubles. The last term is almost the whole value.
+    // The terms before it hold what rounding took away, so nothing is lost.
+    //
     // C++17 adaptation of Two_Sum and grow_expansion_zeroelim from Jonathan Richard Shewchuk's
     // public-domain predicates.c (1996). Components are ordered from least to most significant.
     // https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c
@@ -273,6 +289,7 @@ namespace triangulate
             add(value);
         }
 
+        // The exact difference a - b, scaled by 2^exponent.
         Expansion(double a, double b, int exponent)
         {
             if (a == b)
@@ -282,7 +299,8 @@ namespace triangulate
             add(-std::scalbn(b, exponent));
         }
 
-        // Scale by powers of two to keep products and squares in range.
+        // The power of two that brings the largest coordinate to between 0.5 and 1.
+        // Scaling by it keeps products and squares in range.
         template <typename T>
         static int shift(const T& first, const T& last, double distance = 0.0)
         {
@@ -298,11 +316,13 @@ namespace triangulate
             return -exponent;
         }
 
+        // The largest term. It has the same sign as the whole number.
         double leading() const
         {
             return terms.empty() ? 0.0 : terms.back();
         }
 
+        // The number as one double, rounded.
         double value() const
         {
             double sum = 0.0;
@@ -351,6 +371,7 @@ namespace triangulate
         }
 
     private:
+        // Add one double. Each step stores the rounding error of the sum as a term of its own.
         void add(double value)
         {
             if (value == 0.0)
@@ -379,30 +400,59 @@ namespace triangulate
         std::vector<double> terms;
     };
 
-    // Evaluate ((q - p) x (b - a)) . n from the original coordinates. Keep the low parts
-    // of both subtractions and compare the squared distance without rounding a square root.
+    // A vector of expansions. Its cross and dot products are exact.
+    struct ExactVector
+    {
+        ExactVector(Expansion x, Expansion y, Expansion z) : x(std::move(x)), y(std::move(y)), z(std::move(z))
+        {
+        }
+
+        template <typename T>
+        explicit ExactVector(const T& p) : x(p.x), y(p.y), z(p.z)
+        {
+        }
+
+        // The difference a - b, scaled by a power of two.
+        template <typename T>
+        static ExactVector difference(const T& a, const T& b, int exponent)
+        {
+            return {Expansion(a.x, b.x, exponent), Expansion(a.y, b.y, exponent), Expansion(a.z, b.z, exponent)};
+        }
+
+        Expansion x, y, z;
+    };
+
+    inline ExactVector cross(const ExactVector& u, const ExactVector& v)
+    {
+        return {u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x};
+    }
+
+    inline Expansion dot(const ExactVector& u, const ExactVector& v)
+    {
+        return u.x * v.x + u.y * v.y + u.z * v.z;
+    }
+
+    // The exact version of turnVectors. It calculates ((q - p) x (b - a)) . n from the original
+    // coordinates without any rounding, and compares squared distances, so no square root is needed.
     template <typename T>
     TurnDirection exactTurn(const T& a, const T& b, const T& p, const T& q, const T& n, double tolerance)
     {
-        // The distance tolerance scales with q - p.
-        const int u = Expansion::shift(a, b);
-        const int v = Expansion::shift(p, q, tolerance);
+        // The tolerance is a distance, so it gets the same scale as q - p.
+        const int su = Expansion::shift(a, b);
+        const int sv = Expansion::shift(p, q, tolerance);
 
-        const Expansion ux(b.x, a.x, u), uy(b.y, a.y, u), uz(b.z, a.z, u);
+        const auto u = ExactVector::difference(b, a, su);
+        const auto v = ExactVector::difference(q, p, sv);
 
-        const Expansion vx(q.x, p.x, v), vy(q.y, p.y, v), vz(q.z, p.z, v);
-
-        const auto side = (vy * uz - vz * uy) * Expansion(n.x) +
-                          (vz * ux - vx * uz) * Expansion(n.y) +
-                          (vx * uy - vy * ux) * Expansion(n.z);
+        const auto side = triangulate::dot(triangulate::cross(v, u), ExactVector(n));
 
         if (side.leading() == 0.0)
             return TurnDirection::NoTurn;
 
         if (tolerance > 0.0)
         {
-            const Expansion distance(std::scalbn(tolerance, v));
-            const auto length2 = ux * ux + uy * uy + uz * uz;
+            const Expansion distance(std::scalbn(tolerance, sv));
+            const auto length2 = triangulate::dot(u, u);
 
             if ((side * side - distance * distance * length2).leading() <= 0.0)
                 return TurnDirection::NoTurn;
@@ -411,35 +461,34 @@ namespace triangulate
         return side.leading() > 0.0 ? TurnDirection::Right : TurnDirection::Left;
     }
 
+    // Does the direction from p to q point to the right or to the left of the direction from a to b?
+    // A fast calculation in double answers first. If rounding could change the answer, exactTurn decides.
     template <typename T>
     TurnDirection turnVectors(const T& a, const T& b, const T& p, const T& q, const T& n, double tolerance)
     {
-        const double ux = static_cast<double>(b.x) - a.x;
-        const double uy = static_cast<double>(b.y) - a.y;
-        const double uz = static_cast<double>(b.z) - a.z;
+        const auto u = Vector(b) - Vector(a);
+        const auto v = Vector(q) - Vector(p);
 
-        const double vx = static_cast<double>(q.x) - p.x;
-        const double vy = static_cast<double>(q.y) - p.y;
-        const double vz = static_cast<double>(q.z) - p.z;
-
-        if ((ux == 0.0 && uy == 0.0 && uz == 0.0) || (vx == 0.0 && vy == 0.0 && vz == 0.0))
+        if (triangulate::zero(u, 0.0) || triangulate::zero(v, 0.0))
             return TurnDirection::NoTurn;
 
-        const double yz = vy * uz, zy = vz * uy;
-        const double zx = vz * ux, xz = vx * uz;
-        const double xy = vx * uy, yx = vy * ux;
+        const double yz = v.y * u.z, zy = v.z * u.y;
+        const double zx = v.z * u.x, xz = v.x * u.z;
+        const double xy = v.x * u.y, yx = v.y * u.x;
 
         const double side = (yz - zy) * n.x + (zx - xz) * n.y + (xy - yx) * n.z;
 
-        const double length2 = triangulate::magnitude2(ux, uy, uz);
+        const double length2 = triangulate::magnitude2(u);
 
+        // The squared length is too small to be precise. Let the exact calculation decide.
         if (tolerance > 0.0 && length2 < (std::numeric_limits<double>::min)())
             return triangulate::exactTurn(a, b, p, q, n, tolerance);
 
         const double limit = tolerance > 0.0 ? tolerance * std::sqrt(length2) : 0.0;
 
-        // Bound roundoff before cancellation. The longest term uses two subtractions, two products
-        // and three sums. Leave room for the rounded bound and the distance comparison as well.
+        // The largest rounding error that side can have, measured from the sizes of the terms before they
+        // cancel. The longest term uses two subtractions, two products and three sums. The factor 16
+        // also leaves room for rounding in this limit and in the distance comparison.
         const double sum = (std::abs(yz) + std::abs(zy)) * std::abs(n.x) +
                            (std::abs(zx) + std::abs(xz)) * std::abs(n.y) +
                            (std::abs(xy) + std::abs(yx)) * std::abs(n.z);
@@ -456,6 +505,7 @@ namespace triangulate
         return triangulate::exactTurn(a, b, p, q, n, tolerance);
     }
 
+    // Tells which side of the line through p with direction u the point q lies on.
     // Use a unit normal for distance tolerances. Zero tolerance tests the sign alone.
     template <typename T = Point>
     TurnDirection turn(const T& p, const T& u, const T& n, const T& q, double tolerance = epsilon)
@@ -463,43 +513,45 @@ namespace triangulate
         return triangulate::turnVectors(T{0.0, 0.0, 0.0}, u, p, q, n, tolerance);
     }
 
-    // Keep both endpoints so the fallback can recover rounding in b - a.
+    // Tells which side of the line from a to b the point q lies on. It takes both endpoints,
+    // not the direction b - a, so that the exact calculation can start from the original coordinates.
     template <typename T = Point>
     TurnDirection turnOnLine(const T& a, const T& b, const T& n, const T& q, double tolerance = epsilon)
     {
         return triangulate::turnVectors(a, b, a, q, n, tolerance);
     }
 
-	template <typename T = Point>
-	size_t sizePolygon(const std::vector<T>& polygon)
-	{
-		const auto n = polygon.size();
+    // The number of vertices, not counting a last vertex that repeats the first.
+    template <typename T = Point>
+    size_t sizePolygon(const std::vector<T>& polygon)
+    {
+        const auto n = polygon.size();
 
         if (n < 2)
             return 0;
 
-		return triangulate::equal(polygon.front(), polygon.back()) ? n - 1 : n;
-	}
+        return triangulate::equal(polygon.front(), polygon.back()) ? n - 1 : n;
+    }
 
-	inline size_t nextIndex(const size_t n, const size_t index)
-	{
-		const auto i = index < n ? index : index % n;
+    inline size_t nextIndex(const size_t n, const size_t index)
+    {
+        const auto i = index < n ? index : index % n;
 
-		return i + 1 == n ? 0 : i + 1;
-	}
+        return i + 1 == n ? 0 : i + 1;
+    }
 
-	template <typename T = Point>
-	void makeOpenPolygon(std::vector<T>& polygon)
-	{
-		if (!polygon.empty() && triangulate::equal(polygon.front(), polygon.back()))
-			polygon.pop_back();
-	}
+    template <typename T = Point>
+    void makeOpenPolygon(std::vector<T>& polygon)
+    {
+        if (!polygon.empty() && triangulate::equal(polygon.front(), polygon.back()))
+            polygon.pop_back();
+    }
 
-	inline void makeOpenPolygon(std::vector<uint32_t>& polygon)
-	{
-		if (!polygon.empty() && polygon.front() == polygon.back())
-			polygon.pop_back();
-	}
+    inline void makeOpenPolygon(std::vector<uint32_t>& polygon)
+    {
+        if (!polygon.empty() && polygon.front() == polygon.back())
+            polygon.pop_back();
+    }
 
     // Use the first triangle with enough area to define a normal.
     template <typename T = Point>
@@ -510,30 +562,32 @@ namespace triangulate
         if (n < 3)
             return {0.0, 0.0, 1.0};
 
-        const T& p0 = polygon[0];
+        const Vector p0(polygon[0]);
 
         for (size_t i = 1; i < n; ++i)
         {
-            const T& p1 = polygon[i];
-            const auto u = triangulate::subtract(p1, p0);
+            const Vector p1(polygon[i]);
+            const auto u = p1 - p0;
 
             if (triangulate::magnitude2(u) <= epsilon2)
                 continue;
 
             for (size_t j = i + 1; j < n; ++j)
             {
-                const auto v = triangulate::subtract(polygon[j], p1);
+                const auto v = Vector(polygon[j]) - p1;
 
                 if (triangulate::magnitude2(v) <= epsilon2)
                     continue;
 
                 const auto normal = triangulate::cross(v, u);
 
-                if (triangulate::dot(normal, normal) > epsilon2 * epsilon2)
+                if (triangulate::dot(normal, normal) > epsilon4)
                 {
                     // A triangle in a concave polygon can have the opposite winding.
                     const auto direction = triangulate::normalize(normal);
-                    return triangulate::dot(direction, area) < 0.0 ? triangulate::multiply(direction, -1.0) : direction;
+                    const auto facing = triangulate::dot(direction, Vector(area)) < 0.0 ? direction * -1.0 : direction;
+
+                    return triangulate::convert<T>(facing);
                 }
             }
         }
@@ -541,35 +595,37 @@ namespace triangulate
         return {0.0, 0.0, 1.0};
     }
 
-    // Recover both coordinate differences from the original endpoints before multiplying.
+    // The cross product (b - a) x (c - a) from the original coordinates. Nothing is rounded before
+    // the final result is turned into doubles.
     inline Point preciseTriangleArea(const Point& a, const Point& b, const Point& c)
     {
-        // Keep small components when the edges span very different scales. Each difference can
-        // double its largest coordinate, and the cross product subtracts two such products.
+        // Scale each edge up as far as is safe, so that small components are not lost when the edges
+        // differ much in size. The 2 leaves room: a difference can be twice its largest coordinate,
+        // and the cross product subtracts two such products.
         constexpr int target = std::numeric_limits<double>::max_exponent / 2 - 2;
-        const int u = target + Expansion::shift(a, b);
-        const int v = target + Expansion::shift(a, c);
+        const int su = target + Expansion::shift(a, b);
+        const int sv = target + Expansion::shift(a, c);
 
-        const Expansion ux(b.x, a.x, u), uy(b.y, a.y, u), uz(b.z, a.z, u);
+        const auto u = ExactVector::difference(b, a, su);
+        const auto v = ExactVector::difference(c, a, sv);
 
-        const Expansion vx(c.x, a.x, v), vy(c.y, a.y, v), vz(c.z, a.z, v);
+        const auto area = triangulate::cross(u, v);
 
-        const auto x = (uy * vz - uz * vy).value();
-        const auto y = (uz * vx - ux * vz).value();
-        const auto z = (ux * vy - uy * vx).value();
+        const auto x = area.x.value();
+        const auto y = area.y.value();
+        const auto z = area.z.value();
 
-        return {std::scalbn(x, -u - v), std::scalbn(y, -u - v), std::scalbn(z, -u - v)};
+        return {std::scalbn(x, -su - sv), std::scalbn(y, -su - sv), std::scalbn(z, -su - sv)};
     }
 
+    // The cross product of the edges from p0. It points along the normal, and its length is twice the area.
     template <typename T = Point>
     T triangleAreaVector(const T& p0, const T& p1, const T& p2)
     {
-        const Point a{static_cast<double>(p0.x), static_cast<double>(p0.y), static_cast<double>(p0.z)};
-        const Point b{static_cast<double>(p1.x), static_cast<double>(p1.y), static_cast<double>(p1.z)};
-        const Point c{static_cast<double>(p2.x), static_cast<double>(p2.y), static_cast<double>(p2.z)};
+        const Vector a(p0), b(p1), c(p2);
 
-        const auto u = triangulate::subtract(b, a);
-        const auto v = triangulate::subtract(c, a);
+        const auto u = b - a;
+        const auto v = c - a;
 
         auto area = triangulate::cross(u, v);
 
@@ -582,12 +638,11 @@ namespace triangulate
         if (!reliable)
             area = triangulate::preciseTriangleArea(a, b, c);
 
-        return {static_cast<decltype(p0.x)>(area.x), static_cast<decltype(p0.y)>(area.y),
-                static_cast<decltype(p0.z)>(area.z)};
+        return triangulate::convert<T>(area);
     }
 
-    // Recompute one projection from the original coordinates. Keep all signed products
-    // in one expansion so that cancellation between edges preserves the low terms.
+    // Twice the area of the polygon seen along one axis, from the original coordinates. x and y name
+    // the two other coordinates. All products go into one expansion, so nothing is lost when they cancel.
     template <typename T, typename X, typename Y>
     double precisePolygonArea(const std::vector<T>& polygon, size_t n, X x, Y y)
     {
@@ -634,6 +689,7 @@ namespace triangulate
         return std::scalbn(area.value(), -sx - sy);
     }
 
+    // A vector along the polygon's normal. Its length is twice the area.
     // Sum Newell's terms relative to the first vertex to preserve small faces far from the origin.
     template <typename T = Point>
     T polygonAreaVector(const std::vector<T>& polygon)
@@ -645,30 +701,32 @@ namespace triangulate
 
         // Polygon normals follow the clockwise winding convention.
         if (n == 3)
-            return triangulate::multiply(triangulate::triangleAreaVector(polygon[0], polygon[1], polygon[2]), -1.0);
+        {
+            const Vector a(polygon[0]), b(polygon[1]), c(polygon[2]);
+            const auto area = triangulate::triangleAreaVector(a, b, c) * -1.0;
 
-        const auto& origin = polygon.front();
-        Point item{}, extent{};
+            return {static_cast<decltype(T::x)>(area.x), static_cast<decltype(T::y)>(area.y),
+                    static_cast<decltype(T::z)>(area.z)};
+        }
+
+        const Vector origin(polygon.front());
+        Point previous{}, extent{};
 
         double ax = 0.0, ay = 0.0, az = 0.0;
 
         for (size_t i = 0; i < n; ++i)
         {
-            const auto& p = polygon[triangulate::nextIndex(n, i)];
-
-            const Point next{static_cast<double>(p.x) - static_cast<double>(origin.x),
-                             static_cast<double>(p.y) - static_cast<double>(origin.y),
-                             static_cast<double>(p.z) - static_cast<double>(origin.z)};
+            const auto next = Vector(polygon[triangulate::nextIndex(n, i)]) - origin;
 
             extent.x = (std::max)(extent.x, std::abs(next.x));
             extent.y = (std::max)(extent.y, std::abs(next.y));
             extent.z = (std::max)(extent.z, std::abs(next.z));
 
-            ax += (next.y - item.y) * (next.z + item.z);
-            ay += (next.z - item.z) * (next.x + item.x);
-            az += (next.x - item.x) * (next.y + item.y);
+            ax += (next.y - previous.y) * (next.z + previous.z);
+            ay += (next.z - previous.z) * (next.x + previous.x);
+            az += (next.x - previous.x) * (next.y + previous.y);
 
-            item = next;
+            previous = next;
         }
 
         // Each Newell term is bounded by four times the product of the two extents.
@@ -698,14 +756,15 @@ namespace triangulate
                 static_cast<decltype(T::z)>(az)};
     }
 
+    // The unit normal of the polygon, or (0, 0, 1) when the polygon has no area to take it from.
     template <typename T = Point>
     T normalPolygon(const std::vector<T>& polygon)
     {
         const auto area = triangulate::polygonAreaVector(polygon);
 
-        if (triangulate::dot(area, area) <= epsilon2 * epsilon2)
+        if (triangulate::dot(area, area) <= epsilon4)
         {
-            // Repeating the cross product in double can give a collinear triangle a spurious normal.
+            // Three points on one line have no normal. A new cross product in double could invent one from rounding.
             if (triangulate::zero(area, 0.0) && triangulate::sizePolygon(polygon) == 3)
                 return {0.0, 0.0, 1.0};
 
@@ -715,7 +774,7 @@ namespace triangulate
         return triangulate::normalize(area);
     }
 
-    // A vector at right angles to the normal
+    // A vector at right angles to the normal.
     template <typename T = Point>
     T orthogonal(const T& normal)
     {
@@ -742,9 +801,9 @@ namespace triangulate
             std::reverse(polygon.begin(), polygon.end());
     }
 
-	//-------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------
 
-    // Tests whether point q lies inside the sector at p that is swept from vector u to vector v
+    // Tests whether point q lies inside the sector at p that is swept from vector u to vector v.
     template <typename T = Point>
     bool pointInSector(const T& p, const T& u, const T& v, const T& q, const T& normal)
     {
@@ -754,34 +813,10 @@ namespace triangulate
         if (insideU == insideV)
             return insideU;
 
-        // Only a reflex sector includes a point that passes just one boundary test.
-        // Use the sign alone to distinguish a narrow sector from its complement.
+        // The point passed only one of the two tests. Then it is inside only if the sector is wider
+        // than half a turn. That is tested by sign alone, without a tolerance.
         return triangulate::turn(T{0.0, 0.0, 0.0}, u, normal, v, 0.0) == TurnDirection::Right;
     }
-
-    // Convert before subtraction to preserve small offsets along long edges.
-    struct Vector
-    {
-        Vector() : x(0.0), y(0.0), z(0.0)
-        {
-        }
-
-        Vector(double x, double y, double z) : x(x), y(y), z(z)
-        {
-        }
-
-        template <typename T>
-        explicit Vector(const T& p) : x(p.x), y(p.y), z(p.z)
-        {
-        }
-
-        Vector operator-(const Vector& other) const
-        {
-            return triangulate::subtract(*this, other);
-        }
-
-        double x, y, z;
-    };
 
     // Compare the projections of two segments (a to b and c to d) on one coordinate axis.
     // Each projection may extend by epsilon toward the other, so the gap must exceed 2 * epsilon.
@@ -847,6 +882,8 @@ namespace triangulate
         return true;
     }
 
+    // Finds the closest points on two lines, p1 + t1 * v1 and p2 + t2 * v2.
+    // False when a direction is too short or the lines are parallel.
     template <typename T = Point>
     bool intersect(const T& p1, const T& v1, const T& p2, const T& v2, double& t1, double& t2)
     {
@@ -870,30 +907,25 @@ namespace triangulate
     inline bool crossingWithinTolerance(const Vector& a, const Vector& b, const Vector& c, const Vector& d,
                                         const Vector& normal)
     {
-        const int u = Expansion::shift(a, b);
-        const int v = Expansion::shift(c, d);
-        const int w = Expansion::shift(a, c, epsilon);
+        const int su = Expansion::shift(a, b);
+        const int sv = Expansion::shift(c, d);
+        const int sw = Expansion::shift(a, c, epsilon);
 
-        const Expansion ux(b.x, a.x, u), uy(b.y, a.y, u), uz(b.z, a.z, u);
+        const auto u = ExactVector::difference(b, a, su);
+        const auto v = ExactVector::difference(d, c, sv);
+        const auto w = ExactVector::difference(c, a, sw);
 
-        const Expansion vx(d.x, c.x, v), vy(d.y, c.y, v), vz(d.z, c.z, v);
-
-        const Expansion wx(c.x, a.x, w), wy(c.y, a.y, w), wz(c.z, a.z, w);
-
-        const auto x = uy * vz - uz * vy;
-        const auto y = uz * vx - ux * vz;
-        const auto z = ux * vy - uy * vx;
-
-        const auto gap = wx * x + wy * y + wz * z;
+        const auto perpendicular = triangulate::cross(u, v);
+        const auto gap = triangulate::dot(w, perpendicular);
 
         if (gap.leading() == 0.0)
             return true;
 
-        const Expansion nx(normal.x), ny(normal.y), nz(normal.z);
-        const auto projection = nx * x + ny * y + nz * z;
-        const auto length2 = nx * nx + ny * ny + nz * nz;
+        const ExactVector n(normal);
+        const auto projection = triangulate::dot(n, perpendicular);
+        const auto length2 = triangulate::dot(n, n);
 
-        const Expansion distance(std::scalbn(epsilon, w));
+        const Expansion distance(std::scalbn(epsilon, sw));
         const auto limit = distance * projection;
         return (gap * gap * length2 - limit * limit).leading() <= 0.0;
     }
@@ -910,7 +942,7 @@ namespace triangulate
         if (start == TurnDirection::NoTurn)
             return false;
 
-        // On the same side, measure the distance past the nearer endpoint along the segment.
+        // Both endpoints are on the same side. Accept when the segment, extended by at most epsilon, reaches the line.
         const auto first = std::abs(triangulate::dot(triangulate::triangleAreaVector(a, b, c), normal));
         const auto last = std::abs(triangulate::dot(triangulate::triangleAreaVector(a, b, d), normal));
 
@@ -921,6 +953,7 @@ namespace triangulate
         return ratio <= epsilon / (triangulate::magnitude(d - c) + epsilon);
     }
 
+    // Tests whether the segments from l1 to l2 and from s1 to s2 cross each other, within epsilon.
     template <typename T = Point>
     bool lineIntersectLine(const T& l1, const T& l2, const T& s1, const T& s2, const T& normal)
     {
@@ -977,7 +1010,7 @@ namespace triangulate
         return triangulate::crossingWithinTolerance(a, b, c, d, Vector(normal));
     }
 
-    // Test the distance from p to the finite segment [l1, l2].
+    // True when p lies within epsilon of the segment from l1 to l2.
     template <typename T = Point>
     bool pointOnLine(const T& p, const T& l1, const T& l2)
     {
@@ -992,7 +1025,8 @@ namespace triangulate
         const auto u = b - a;
         const auto v = point - a;
 
-        // Test from each endpoint to avoid rounding an interior projection up to the full length.
+        // Before the start or past the end, p is measured against that endpoint. Testing from each
+        // endpoint avoids a projection that rounding could move from inside the segment to its end.
         if (triangulate::dot(v, u) <= 0.0)
             return triangulate::dot(v, v) <= epsilon2;
 
@@ -1001,10 +1035,15 @@ namespace triangulate
         if (triangulate::dot(w, u) >= 0.0)
             return triangulate::dot(w, w) <= epsilon2;
 
+        // Between the endpoints, the distance to the line is the area divided by the length.
         const auto area = triangulate::triangleAreaVector(a, b, point);
         return triangulate::magnitude(area) <= epsilon * triangulate::magnitude(u);
     }
 
+    // True when the segment from l1 to l2 crosses or touches an edge of the polygon.
+    // An endpoint that is a vertex of the polygon is marked with l1BelongsToPolygon or
+    // l2BelongsToPolygon, so that its own two edges are skipped.
+    // An open polygon has no edge from the last vertex back to the first.
     template <typename P = Point>
     bool lineIntersectPolygon(const std::vector<P>& polygon, const P& l1, const P& l2, const P& normal,
                               const bool l1BelongsToPolygon = false, const bool l2BelongsToPolygon = false,
@@ -1044,7 +1083,7 @@ namespace triangulate
         return false;
     }
 
-    // The area-weighted centroid of a planar polygon, from a triangle fan
+    // The area-weighted centroid of a planar polygon, from a triangle fan.
     template <typename P = Point>
     P centroidPolygon(const std::vector<P>& polygon, const P& normal)
     {
@@ -1058,7 +1097,9 @@ namespace triangulate
             if (n == 1)
                 return polygon.front();
 
-            return triangulate::multiply(triangulate::add(polygon.front(), polygon.back()), 0.5);
+            const auto middle = (Vector(polygon.front()) + Vector(polygon.back())) * 0.5;
+
+            return triangulate::convert<P>(middle);
         }
 
         // Accumulate offsets to preserve small details far from the origin.
@@ -1075,27 +1116,27 @@ namespace triangulate
             const auto v = Vector(polygon[i]) - origin;
             const auto weight = triangulate::dot(triangulate::cross(u, v), direction);
 
-            weightedSum.x += (u.x + v.x) * weight;
-            weightedSum.y += (u.y + v.y) * weight;
-            weightedSum.z += (u.z + v.z) * weight;
+            weightedSum += (u + v) * weight;
             twiceArea += weight;
 
             u = v;
         }
 
-        // The unit normal keeps the doubled area in squared model units.
+        // Without area there is no centroid. With a unit normal the doubled area is a length squared,
+        // so it is compared with epsilon squared.
         if (std::abs(twiceArea) <= epsilon2)
             return {};
 
         const auto invArea = 1.0 / (3.0 * twiceArea);
 
-        return {
-            static_cast<decltype(normal.x)>(origin.x + weightedSum.x * invArea),
-            static_cast<decltype(normal.y)>(origin.y + weightedSum.y * invArea),
-            static_cast<decltype(normal.z)>(origin.z + weightedSum.z * invArea)
-        };
+        const Vector centroid{origin.x + weightedSum.x * invArea, origin.y + weightedSum.y * invArea,
+                              origin.z + weightedSum.z * invArea};
+
+        return triangulate::convert<P>(centroid);
     }
 
+    // The nearest vertex that p can see: no edge of the polygon lies between them.
+    // Returns invalidIndex when there is none.
     template <typename P = Point>
     size_t getClosestVertex(const std::vector<P>& polygon, const P& p, const P& normal)
     {
@@ -1126,6 +1167,8 @@ namespace triangulate
         return nearestVertex;
     }
 
+    // The nearest pair of vertices, one from each polygon, with no edge of either polygon between them.
+    // Returns invalidIndex twice when there is none.
     template <typename P = Point>
     std::pair<size_t, size_t> getClosestVertex(const std::vector<P>& polygonA, const std::vector<P>& polygonB,
                                                const P& normal)

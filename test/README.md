@@ -1,6 +1,6 @@
 # Triangulate 3D polygon tests
 
-**53 triangulation tests and 58 [math tests](../math/README.md) passed** on Windows with MSVC in C++17 mode, including the stress and integration tests. The six figures below show the triangles that [TriangulatePolygon.h](../TriangulatePolygon.h) returned for single contours without holes.
+**53 triangulation tests and 59 [math tests](../math/README.md) passed** on Windows with MSVC in C++17 mode, including the stress and integration tests. The six figures below show the triangles that [TriangulatePolygon.h](../TriangulatePolygon.h) returned for single contours without holes.
 
 [Run the tests](#run-the-tests) · [Results](#results) · [What the tests check](#what-the-tests-check)
 

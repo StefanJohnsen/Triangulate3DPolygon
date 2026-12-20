@@ -30,7 +30,7 @@ static void checkTriangleArea(Polygon triangle, Point expected)
 {
     for (int winding = 0; winding < 2; ++winding)
     {
-        const auto area = math::multiply(expected, -1.0);
+        const auto area = expected * -1.0;
         const auto normal = math::zero(area, 0.0) ? Point{0, 0, 1} : math::normalize(area);
 
         for (size_t i = 0; i < triangle.size(); ++i)
@@ -87,7 +87,7 @@ static void checkPolygonArea(Polygon polygon, Point expected)
         }
 
         std::reverse(polygon.begin(), polygon.end());
-        expected = math::multiply(expected, -1.0);
+        expected = expected * -1.0;
     }
 }
 
@@ -95,7 +95,7 @@ static void checkIntersection(Point a, Point b, Point c, Point d, const Point& n
 {
     for (int order = 0; order < 2; ++order)
     {
-        for (const auto& n : {normal, math::multiply(normal, -1.0)})
+        for (const auto& n : {normal, normal * -1.0})
         {
             if (math::lineIntersectLine(a, b, c, d, n) != expected ||
                 math::lineIntersectLine(b, a, c, d, n) != expected ||
@@ -135,13 +135,13 @@ int main()
     test("A unit step along a sloping edge", []
     {
         const Point a{}, c{0, 3, 4};
-        const auto v = math::subtract(c, a);
+        const auto v = c - a;
         const auto step = math::normalize(v);
 
         if (math::distance(a, c) != 5.0 || math::distance2(a, c) != 25.0 || !math::unit(math::magnitude(step)))
             throw runtime_error("Incorrect length along the edge");
 
-        if (!math::equal(step, Point{0, 0.6, 0.8}) || !math::equal(math::add(a, math::multiply(step, 5.0)), c))
+        if (!math::equal(step, Point{0, 0.6, 0.8}) || !math::equal(a + step * 5.0, c))
             throw runtime_error("Five unit steps should reach C");
     });
 
@@ -156,8 +156,8 @@ int main()
     test("A tilted right triangle has area 10", []
     {
         const Point a{}, b{4, 0, 0}, c{0, 3, 4};
-        const auto u = math::subtract(b, a);
-        const auto v = math::subtract(c, a);
+        const auto u = b - a;
+        const auto v = c - a;
 
         if (math::magnitude(u) != 4 || math::magnitude(v) != 5 || math::dot(u, v) != 0)
             throw runtime_error("Expected perpendicular sides of length 4 and 5");
@@ -229,7 +229,7 @@ int main()
             const Point normal{0, 0, winding == 0 ? 1.0 : -1.0};
 
             if (!math::equal(math::normalPolygon(plate), normal) ||
-                !math::equal(math::polygonAreaVector(plate), math::multiply(normal, 14.0)))
+                !math::equal(math::polygonAreaVector(plate), normal * 14.0))
             {
                 throw runtime_error("Reversing the plate must reverse its area vector");
             }
@@ -532,7 +532,7 @@ int main()
         const Point offset{1000000, 1000000, 0};
 
         for (auto& p : shape)
-            p = math::add(p, offset);
+            p += offset;
 
         const Point expected{1000019, 1000019, 0};
 
@@ -753,7 +753,7 @@ int main()
         const Point p{5, 1, 5}, q{5, 11, 5};
         const Point u{n, n + 1, n}, v{n + 1, n + 2, n + 1};
         const auto normal = math::normalize(Point{-1, 0, 1});
-        const auto reversed = math::multiply(normal, -1.0);
+        const auto reversed = normal * -1.0;
 
         if (!math::pointInSector(p, u, v, q, normal) || math::pointInSector(p, v, u, q, normal))
             throw runtime_error("Lost the reflex sector when the cross product rounded to zero");
@@ -1001,6 +1001,50 @@ int main()
 
         if (!math::intersect(Point{}, u, offset, v, t1, t2) || t1 != 1.0 || t2 != 1.0)
             throw runtime_error("The directions have a nonzero determinant");
+    });
+
+    // Point and vector operators
+    test("Operators add, subtract and scale every coordinate", []
+    {
+        struct Position32
+        {
+            float x, y, z;
+        };
+
+        const Point a{1, 2, 3}, b{4, 6, 8};
+
+        Vector sum = a;
+        sum += b;
+
+        Vector difference = b;
+        difference -= a;
+
+        if (!math::equal(sum, Point{5, 8, 11}, 0.0) || !math::equal(a + b, sum, 0.0))
+            throw runtime_error("Incorrect sum");
+
+        if (!math::equal(difference, Vector{3, 4, 5}, 0.0) || !math::equal(b - a, difference, 0.0))
+            throw runtime_error("Incorrect difference");
+
+        if (!math::equal(a * 2.0, Point{2, 4, 6}, 0.0) || !math::equal(b / 2.0, Point{2, 3, 4}, 0.0))
+            throw runtime_error("Incorrect scaled point");
+
+        // Another point type is converted first.
+        if (!math::equal(Vector(Position32{4096, 1, 0}) - a, Vector{4095, -1, -3}, 0.0))
+            throw runtime_error("Incorrect difference for custom coordinates");
+
+        for (const double zero : {0.0, -0.0})
+        {
+            try
+            {
+                static_cast<void>(a / zero);
+            }
+            catch (const runtime_error&)
+            {
+                continue;
+            }
+
+            throw runtime_error("Expected division by zero to throw");
+        }
     });
 
     std::cout << passed << " passed, " << failed << " failed\n";

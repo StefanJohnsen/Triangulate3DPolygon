@@ -171,7 +171,7 @@ The [default tests](test/README.md#run-the-tests) need only a C++17 compiler and
 
 [Robust calculations for 3D polygons](math/README.md) explains how the code handles rounding, thin faces and nearly parallel lines. Explore the [illustrated examples](math/Examples.md), rotate them in the [offline viewer](math/Explore.html) or [run the 58 math tests](math/README.md#run-the-math-tests).
 
-[![The six lines of Expansion::addProduct in ink beside a hand-drawn polyhedron and compass arcs.](pictures/precision.png)](TriangulatePolygon.h#L333-L338)
+[![The six lines of Expansion::addProduct in ink beside a hand-drawn polyhedron and compass arcs.](pictures/precision.png)](TriangulatePolygon.h#L353-L358)
 *The underlined `std::fma` recovers the part of `x * y` lost to rounding. [See the test](math/MathTests.cpp#L623).*
 
 ## References
