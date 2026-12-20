@@ -1223,6 +1223,7 @@ namespace triangulate
         T p0, p1, p2;
     };
 
+    // The square of the triangle's area. It needs no square root.
     template <typename T = Point>
     double triangleAreaSquared(const T& a, const T& b, const T& c)
     {
@@ -1230,13 +1231,15 @@ namespace triangulate
         return triangulate::dot(area, area) / 4.0;
     }
 
-    // A shallow turn can still change which diagonals lie inside the polygon.
-    // Positive area follows the clockwise convention of normalPolygon.
+    // The area of the triangle a, b, c along the normal. It is positive when the polygon turns clockwise
+    // at b, the same convention as normalPolygon. Even a shallow turn counts, because it can change
+    // which diagonals lie inside the polygon.
     inline double signedArea(const Vector& a, const Vector& b, const Vector& c, const Vector& normal)
     {
         return triangulate::dot(triangulate::triangleAreaVector(a, c, b), normal) / 2;
     }
 
+    // True when the polygon turns the same way at every vertex. Vertices on a straight line are ignored.
     template <typename T = Point>
     bool convex(const std::vector<T>& polygon, const T& normal)
     {
@@ -1267,6 +1270,7 @@ namespace triangulate
         return direction != 0;
     }
 
+    // True when p lies inside the triangle or on one of its edges. edge tells if it lies on an edge.
     template <typename T = Point>
     bool pointInsideOrEdgeTriangle(const T& a, const T& b, const T& c, const T& p, bool& edge)
     {
@@ -1300,13 +1304,15 @@ namespace triangulate
         if (sideAB != TurnDirection::NoTurn && sideBC != TurnDirection::NoTurn && sideCA != TurnDirection::NoTurn)
             return true;
 
-        // Near an acute corner both supporting lines can extend far beyond the triangle.
+        // Near a sharp corner, the line through a side reaches far beyond the triangle.
+        // So a point on that line must also be checked against the edge itself.
         edge = (sideAB == TurnDirection::NoTurn && triangulate::pointOnLine(point, first, second)) ||
                (sideBC == TurnDirection::NoTurn && triangulate::pointOnLine(point, second, third)) ||
                (sideCA == TurnDirection::NoTurn && triangulate::pointOnLine(point, third, first));
         return edge;
     }
 
+    // Remove each point that repeats the point before it.
     template <typename T = Point>
     void removeConsecutiveEqualItems(std::vector<T>& polygon)
     {
@@ -1318,6 +1324,8 @@ namespace triangulate
         polygon.erase(end, polygon.end());
     }
 
+    // True when the triangle at index and its two neighbors can be cut off. It must turn the right way,
+    // and no other vertex of the polygon may lie inside it or on its edges.
     template <typename T = Point>
     bool isEar(const size_t index, const std::vector<T>& polygon, const T& normal)
     {
@@ -1336,7 +1344,7 @@ namespace triangulate
         if (triangulate::turnOnLine(a, b, direction, c, 0.0) != TurnDirection::Right)
             return false;
 
-        // A point outside the triangle's bounds cannot block the ear of a planar polygon.
+        // A point outside the bounding box of the triangle cannot block the ear. Skip it quickly.
         const double minX = (std::min)({a.x, b.x, c.x}) - epsilon;
         const double minY = (std::min)({a.y, b.y, c.y}) - epsilon;
         const double minZ = (std::min)({a.z, b.z, c.z}) - epsilon;
@@ -1350,11 +1358,13 @@ namespace triangulate
             if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY || p.z < minZ || p.z > maxZ)
                 continue;
 
-            // The two ends of a bridge occur more than once in the unified contour.
+            // A bridge has the same position at both ends, so a unified polygon repeats those points.
+            // A point at the same position as a corner of the ear does not block it.
             if (triangulate::equal(p, prev) || triangulate::equal(p, item) || triangulate::equal(p, next))
                 continue;
 
-            // A vertex on the diagonal blocks the ear, even in a very thin triangle.
+            // A vertex inside the triangle or on its edges blocks the ear. That includes the diagonal,
+            // also in a very thin triangle.
             const Vector point(p);
 
             if (triangulate::turnOnLine(c, a, direction, point, 0.0) != TurnDirection::Left &&
@@ -1366,6 +1376,7 @@ namespace triangulate
         return true;
     }
 
+    // The index of the ear with the largest area, or -1 if there is none.
     template <typename T = Point>
     int getBiggestEar(const std::vector<T>& polygon, const T& normal)
     {
@@ -1394,6 +1405,7 @@ namespace triangulate
         return index;
     }
 
+    // The index of a vertex where the polygon turns back along the edge it came by, or -1 if there is none.
     template <typename T = Point>
     int getOverlappingEar(const std::vector<T>& polygon, const T& normal)
     {
@@ -1418,6 +1430,7 @@ namespace triangulate
         return -1;
     }
 
+    // Triangles from the first vertex to every other edge. Returns an empty list if one of them is flat.
     template <typename P = Point, typename T = Triangle<P>>
     std::vector<T> fanTriangulation(std::vector<P>& polygon)
     {
@@ -1431,7 +1444,7 @@ namespace triangulate
 
         for (size_t i = 1; i + 1 < n; ++i)
         {
-            // A flat fan triangle needs a different diagonal to retain the boundary vertex.
+            // A flat triangle would lose a boundary vertex. That polygon needs other diagonals.
             if (triangulate::triangleAreaSquared(polygon[0], polygon[i], polygon[i + 1]) == 0)
                 return {};
 
@@ -1441,6 +1454,8 @@ namespace triangulate
         return triangles;
     }
 
+    // Cuts off one ear at a time, the largest first, until the polygon is used up.
+    // Returns an empty list if no ear can be cut. The polygon is changed on the way.
     template <typename P = Point, typename T = Triangle<P>>
     std::vector<T> cutTriangulation(std::vector<P>& polygon, const P& normal)
     {
@@ -1465,7 +1480,7 @@ namespace triangulate
                 if (overlap < 0)
                     return {};
 
-                // A retraced edge encloses no area.
+                // The polygon turns back along an edge. That spike encloses no area, so remove its tip.
                 polygon.erase(polygon.begin() + overlap);
                 triangulate::removeConsecutiveEqualItems(polygon);
                 triangulate::makeOpenPolygon(polygon);
@@ -1482,6 +1497,8 @@ namespace triangulate
         return triangles;
     }
 
+    // The triangles of a planar polygon. A convex polygon is cut as a fan, any other by cutting ears.
+    // A polygon with holes works once its holes are joined to it by bridges. Returns an empty list on failure.
     template <typename P = Point, typename T = Triangle<P>>
     std::vector<T> triangulate(const std::vector<P>& polygon)
     {
