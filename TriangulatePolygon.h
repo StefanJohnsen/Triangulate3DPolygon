@@ -201,9 +201,9 @@ namespace triangulate
     template <typename T = Point>
     double distance2(const T& p, const T& q)
     {
-        const double x = static_cast<double>(p.x) - q.x;
-        const double y = static_cast<double>(p.y) - q.y;
-        const double z = static_cast<double>(p.z) - q.z;
+        const double x = static_cast<double>(p.x) - static_cast<double>(q.x);
+        const double y = static_cast<double>(p.y) - static_cast<double>(q.y);
+        const double z = static_cast<double>(p.z) - static_cast<double>(q.z);
 
         return triangulate::magnitude2(x, y, z);
     }
@@ -211,9 +211,9 @@ namespace triangulate
     template <typename T = Point>
     double distance(const T& p, const T& q)
     {
-        const double x = static_cast<double>(p.x) - q.x;
-        const double y = static_cast<double>(p.y) - q.y;
-        const double z = static_cast<double>(p.z) - q.z;
+        const double x = static_cast<double>(p.x) - static_cast<double>(q.x);
+        const double y = static_cast<double>(p.y) - static_cast<double>(q.y);
+        const double z = static_cast<double>(p.z) - static_cast<double>(q.z);
 
         return triangulate::magnitude(x, y, z);
     }
@@ -461,6 +461,30 @@ namespace triangulate
         return side.leading() > 0.0 ? TurnDirection::Right : TurnDirection::Left;
     }
 
+    // ((q - p) x (b - a)) . n in double, with the sum of the sizes of its terms before they cancel.
+    struct SideEstimate
+    {
+        double value;
+        double size;
+    };
+
+    // u is b - a and v is q - p.
+    template <typename T>
+    SideEstimate estimateSide(const Vector& u, const Vector& v, const T& n)
+    {
+        const double yz = v.y * u.z, zy = v.z * u.y;
+        const double zx = v.z * u.x, xz = v.x * u.z;
+        const double xy = v.x * u.y, yx = v.y * u.x;
+
+        const double value = (yz - zy) * n.x + (zx - xz) * n.y + (xy - yx) * n.z;
+
+        const double size = (std::abs(yz) + std::abs(zy)) * std::abs(n.x) +
+                            (std::abs(zx) + std::abs(xz)) * std::abs(n.y) +
+                            (std::abs(xy) + std::abs(yx)) * std::abs(n.z);
+
+        return {value, size};
+    }
+
     // Does the direction from p to q point to the right or to the left of the direction from a to b?
     // A fast calculation in double answers first. If rounding could change the answer, exactTurn decides.
     template <typename T>
@@ -472,11 +496,7 @@ namespace triangulate
         if (triangulate::zero(u, 0.0) || triangulate::zero(v, 0.0))
             return TurnDirection::NoTurn;
 
-        const double yz = v.y * u.z, zy = v.z * u.y;
-        const double zx = v.z * u.x, xz = v.x * u.z;
-        const double xy = v.x * u.y, yx = v.y * u.x;
-
-        const double side = (yz - zy) * n.x + (zx - xz) * n.y + (xy - yx) * n.z;
+        const auto side = triangulate::estimateSide(u, v, n);
 
         const double length2 = triangulate::magnitude2(u);
 
@@ -486,20 +506,16 @@ namespace triangulate
 
         const double limit = tolerance > 0.0 ? tolerance * std::sqrt(length2) : 0.0;
 
-        // The largest rounding error that side can have, measured from the sizes of the terms before they
-        // cancel. The longest term uses two subtractions, two products and three sums. The factor 16
-        // also leaves room for rounding in this limit and in the distance comparison.
-        const double sum = (std::abs(yz) + std::abs(zy)) * std::abs(n.x) +
-                           (std::abs(zx) + std::abs(xz)) * std::abs(n.y) +
-                           (std::abs(xy) + std::abs(yx)) * std::abs(n.z);
-
+        // The largest rounding error that the side value can have, measured from the sizes of the terms
+        // before they cancel. The longest term uses two subtractions, two products and three sums. The
+        // factor 16 also leaves room for rounding in this limit and in the distance comparison.
         constexpr double roundoff = 16.0 * std::numeric_limits<double>::epsilon();
-        const double error = roundoff * (sum + limit) + (std::numeric_limits<double>::min)();
+        const double error = roundoff * (side.size + limit) + (std::numeric_limits<double>::min)();
 
-        if (std::abs(side) > limit + error)
-            return side > 0.0 ? TurnDirection::Right : TurnDirection::Left;
+        if (std::abs(side.value) > limit + error)
+            return side.value > 0.0 ? TurnDirection::Right : TurnDirection::Left;
 
-        if (std::abs(side) < limit - error)
+        if (std::abs(side.value) < limit - error)
             return TurnDirection::NoTurn;
 
         return triangulate::exactTurn(a, b, p, q, n, tolerance);
@@ -689,6 +705,17 @@ namespace triangulate
         return std::scalbn(area.value(), -sx - sy);
     }
 
+    // True when rounding could have changed the sign or the size of one Newell sum. x and y are the
+    // extents along the two other axes, and factor is the error bound relative to their product.
+    inline bool areaUncertain(double area, double x, double y, double factor)
+    {
+        if (x == 0.0 || y == 0.0)
+            return area != 0.0;
+
+        const double error = factor * (x * y);
+        return !std::isnormal(area) || std::abs(area) <= error;
+    }
+
     // A vector along the polygon's normal. Its length is twice the area.
     // Sum Newell's terms relative to the first vertex to preserve small faces far from the origin.
     template <typename T = Point>
@@ -734,22 +761,13 @@ namespace triangulate
         const double count = static_cast<double>(n);
         const double factor = 4.0 * count * (count + 8.0) * std::numeric_limits<double>::epsilon();
 
-        const auto uncertain = [factor](double area, double x, double y)
-        {
-            if (x == 0.0 || y == 0.0)
-                return area != 0.0;
-
-            const double error = factor * (x * y);
-            return !std::isnormal(area) || std::abs(area) <= error;
-        };
-
-        if (uncertain(ax, extent.y, extent.z))
+        if (triangulate::areaUncertain(ax, extent.y, extent.z, factor))
             ax = triangulate::precisePolygonArea(polygon, n, &T::y, &T::z);
 
-        if (uncertain(ay, extent.z, extent.x))
+        if (triangulate::areaUncertain(ay, extent.z, extent.x, factor))
             ay = triangulate::precisePolygonArea(polygon, n, &T::z, &T::x);
 
-        if (uncertain(az, extent.x, extent.y))
+        if (triangulate::areaUncertain(az, extent.x, extent.y, factor))
             az = triangulate::precisePolygonArea(polygon, n, &T::x, &T::y);
 
         return {static_cast<decltype(T::x)>(ax), static_cast<decltype(T::y)>(ay),
@@ -953,6 +971,44 @@ namespace triangulate
         return ratio <= epsilon / (triangulate::magnitude(d - c) + epsilon);
     }
 
+    // True when the line parameter t lies on the segment, or beyond its end by at most epsilon.
+    // v is the vector of the segment.
+    inline bool onSegment(double t, const Vector& v)
+    {
+        if (t >= 0.0 && t <= 1.0)
+            return true;
+
+        // Convert the excess fraction to a distance along the segment.
+        const auto excess = t < 0.0 ? t : t - 1.0;
+        return excess * excess * triangulate::dot(v, v) <= epsilon2;
+    }
+
+    // True when the closest points of two lines, at v1 * t1 and offset + v2 * t2, are within epsilon of each other.
+    inline bool closestPointsMeet(const Vector& v1, const Vector& v2, const Vector& offset, double t1, double t2)
+    {
+        const auto dx = v1.x * t1 - v2.x * t2 - offset.x;
+        const auto dy = v1.y * t1 - v2.y * t2 - offset.y;
+        const auto dz = v1.z * t1 - v2.z * t2 - offset.z;
+
+        return triangulate::magnitude2(dx, dy, dz) <= epsilon2;
+    }
+
+    // Nearly parallel segments can cross even when the line parameters are unreliable.
+    // Compare signs without a distance tolerance so a shallow crossing survives.
+    template <typename T>
+    bool crossesWithoutParameters(const T& l1, const T& l2, const T& s1, const T& s2, const T& normal)
+    {
+        const auto straddles = [&normal](const T& p, const T& q, const T& r, const T& s)
+        {
+            return triangulate::turnOnLine(p, q, normal, r, 0.0) != triangulate::turnOnLine(p, q, normal, s, 0.0);
+        };
+
+        if (!straddles(l1, l2, s1, s2) || !straddles(s1, s2, l1, l2))
+            return false;
+
+        return triangulate::crossingWithinTolerance(Vector(l1), Vector(l2), Vector(s1), Vector(s2), Vector(normal));
+    }
+
     // Tests whether the segments from l1 to l2 and from s1 to s2 cross each other, within epsilon.
     template <typename T = Point>
     bool lineIntersectLine(const T& l1, const T& l2, const T& s1, const T& s2, const T& normal)
@@ -972,42 +1028,18 @@ namespace triangulate
         if (triangulate::magnitude2(v1) <= epsilon2 || triangulate::magnitude2(v2) <= epsilon2)
             return false;
 
-        const auto onSegment = [](const double t, const Vector& v)
-        {
-            if (t >= 0.0 && t <= 1.0)
-                return true;
-
-            // Convert the excess fraction to a distance along the segment.
-            const auto excess = t < 0.0 ? t : t - 1.0;
-            return excess * excess * triangulate::dot(v, v) <= epsilon2;
-        };
-
         const auto offset = c - a;
         double t1 = 0.0, t2 = 0.0;
         Vector plane;
 
         if (triangulate::closestPointParameters(offset, v1, v2, t1, t2, &plane) &&
-            onSegment(t1, v1) && onSegment(t2, v2))
+            triangulate::onSegment(t1, v1) && triangulate::onSegment(t2, v2) &&
+            triangulate::closestPointsMeet(v1, v2, offset, t1, t2))
         {
-            const auto dx = v1.x * t1 - v2.x * t2 - offset.x;
-            const auto dy = v1.y * t1 - v2.y * t2 - offset.y;
-            const auto dz = v1.z * t1 - v2.z * t2 - offset.z;
-
-            if (triangulate::magnitude2(dx, dy, dz) <= epsilon2)
-                return triangulate::crossesLine(a, b, c, d, plane) && triangulate::crossesLine(c, d, a, b, plane);
+            return triangulate::crossesLine(a, b, c, d, plane) && triangulate::crossesLine(c, d, a, b, plane);
         }
 
-        // Nearly parallel segments can cross even when the line parameters are unreliable.
-        // Compare signs without a distance tolerance so a shallow crossing survives.
-        const auto straddles = [&normal](const T& p, const T& q, const T& r, const T& s)
-        {
-            return triangulate::turnOnLine(p, q, normal, r, 0.0) != triangulate::turnOnLine(p, q, normal, s, 0.0);
-        };
-
-        if (!straddles(l1, l2, s1, s2) || !straddles(s1, s2, l1, l2))
-            return false;
-
-        return triangulate::crossingWithinTolerance(a, b, c, d, Vector(normal));
+        return triangulate::crossesWithoutParameters(l1, l2, s1, s2, normal);
     }
 
     // True when p lies within epsilon of the segment from l1 to l2.
